@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>你的隐藏人格</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2e2a33;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+.card{background:rgba(255,255,255,.94);border-radius:24px;padding:28px 22px;box-shadow:0 18px 50px rgba(80,70,140,.16)}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
+h1{font-size:30px;line-height:1.25;margin:16px 0 10px}h2{font-size:24px;margin:10px 0}
+.sub{color:#6f6878;line-height:1.7;font-size:15px}
+.meta{display:flex;gap:10px;margin:20px 0}.meta div{flex:1;border-radius:14px;padding:12px;text-align:center;font-size:13px;color:#7c7488}.meta b{display:block;font-size:18px;color:#2e2a33}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer}
+.btn:active{transform:scale(.99)}.ghost{background:#fff;box-shadow:none;margin-top:12px;border:1.5px solid #ddd}
+.note{font-size:12px;color:#9a92a6;text-align:center;line-height:1.6;margin-top:16px}
+.bar{height:8px;background:#eeeaf6;border-radius:99px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.qnum{font-size:13px;font-weight:700}.qtext{font-size:21px;font-weight:700;line-height:1.5;margin:12px 0 22px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e6e0f0;border-radius:16px;padding:16px;margin:10px 0;font-size:16px;line-height:1.5;cursor:pointer;color:#2e2a33}
+.opt:hover{border-color:#b7a6e8;background:#faf8ff}
+.dim{margin:14px 0}.dim label{display:flex;justify-content:space-between;font-size:14px;color:#5c5568}
+.score{font-size:52px;font-weight:800;text-align:center;margin:8px 0}
+.type{text-align:center;font-size:26px;font-weight:800}
+.sec{margin-top:20px}.sec h3{font-size:16px;margin:0 0 8px}.sec p,.sec li{color:#5c5568;line-height:1.75;font-size:15px}
+ul{padding-left:20px;margin:6px 0}.quote{background:#f7f4ff;border-radius:14px;padding:14px 16px;line-height:1.7;color:#4c445e}
+
+body{background:linear-gradient(160deg,#f2efff,#e6f4ff 55%,#ffeef5)}.badge{background:#efeaff;color:#7c6bd9}.btn{background:linear-gradient(90deg,#7c6bd9,#4fb3c9);box-shadow:0 10px 24px rgba(120,100,200,.3)}
+.meta div{background:#f7f4ff}.bar i{background:linear-gradient(90deg,#7c6bd9,#4fb3c9)}.qnum{color:#7c6bd9}.score{color:#7c6bd9}
+</style></head><body><div class="wrap"><div class="card">
+<div id="home">
+<span class="badge">隐藏人格 · 趣味自测</span>
+<h1>你的隐藏人格</h1><p class="sub">表面是这样，内心其实是那样？16道题，看看你不轻易示人的一面。</p>
+<div class="meta"><div><b>16</b>道题</div><div><b>约2分钟</b>完成</div><div><b>6种</b>类型</div></div>
+<button class="btn" onclick="start()">开始测试</button>
+<p class="note">凭第一感觉选最像你的选项，没有对错。<br>本测试为趣味自测，不构成心理诊断或医疗建议，结果仅供参考。</p>
+</div>
+<div id="quiz" style="display:none">
+<div class="bar"><i id="prog" style="width:0%"></i></div>
+<div class="qnum" id="qnum"></div><div class="qtext" id="qtext"></div>
+<div id="opts"></div>
+<button class="btn ghost" id="back" onclick="back()">上一题</button>
+</div>
+<div id="result" style="display:none">
+<span class="badge">你的结果</span>
+<div class="score" id="score"></div>
+<p class="sub" style="text-align:center">人格能量指数（满分100）</p>
+<div class="type" id="typename"></div>
+<div id="dims"></div>
+<div class="sec"><h3>类型解读</h3><p id="desc"></p></div>
+<div class="sec"><h3>你的优势</h3><p id="strength"></p></div>
+<div class="sec"><h3>容易内耗/卡住的地方</h3><p id="watch"></p></div>
+<div class="sec"><h3>给你的3条建议</h3><ul id="tips"></ul></div>
+<div class="sec"><div class="quote" id="quote"></div></div>
+<button class="btn" style="margin-top:20px" onclick="copyShare()">复制分享文案</button>
+<button class="btn ghost" onclick="start()">再测一次</button>
+<p class="note">结果页可截图保存。本测试为趣味自测，不构成心理诊断或医疗建议；如情绪长期低落影响生活，建议寻求专业帮助。</p>
+</div>
+</div></div>
+<script>
+const TITLE="你的隐藏人格",DIMS=["外放度", "理性度", "敏感度"],C1="#7c6bd9",C2="#4fb3c9";
+const Q=[{"q": "聚会上大家聊得热火朝天，你通常？", "o": [{"t": "主动接话，气氛担当", "s": [3, 1, 1]}, {"t": "听得多，偶尔说一句点睛的", "s": [1, 3, 2]}, {"t": "默默观察每个人的状态", "s": [0, 2, 3]}, {"t": "找个角落刷手机等散场", "s": [0, 1, 2]}]}, {"q": "朋友临时改计划，你的第一反应？", "o": [{"t": "没事，马上想新安排", "s": [2, 3, 0]}, {"t": "有点失落，但不说", "s": [0, 1, 3]}, {"t": "表面答应，心里记一笔", "s": [1, 2, 3]}, {"t": "正好，我也想休息", "s": [0, 2, 1]}]}, {"q": "做重要决定时你更靠？", "o": [{"t": "直觉，先动起来再说", "s": [3, 0, 2]}, {"t": "列利弊，算清楚再定", "s": [0, 3, 0]}, {"t": "问问信任的人的看法", "s": [2, 1, 2]}, {"t": "拖到最后一刻靠感觉", "s": [1, 0, 3]}]}, {"q": "被人当众夸奖时你会？", "o": [{"t": "大方接受，还能自嘲两句", "s": [3, 1, 0]}, {"t": "有点不好意思，赶紧转移话题", "s": [1, 1, 3]}, {"t": "表面平静，心里开心很久", "s": [0, 2, 3]}, {"t": "怀疑对方是不是客套", "s": [0, 3, 2]}]}, {"q": "你的聊天记录里最多的是？", "o": [{"t": "语音和表情包轰炸", "s": [3, 0, 1]}, {"t": "短句，能少说就少说", "s": [0, 3, 1]}, {"t": "长段文字，什么都想说清", "s": [1, 2, 3]}, {"t": "已读但晚点回", "s": [0, 2, 2]}]}, {"q": "遇到不公平的事，你会？", "o": [{"t": "当场说出来", "s": [3, 1, 1]}, {"t": "先冷静，找证据再处理", "s": [1, 3, 1]}, {"t": "忍了，回家越想越气", "s": [0, 1, 3]}, {"t": "看情况，不值得就不争", "s": [1, 3, 0]}]}, {"q": "独处一整天对你来说？", "o": [{"t": "无聊，想找人玩", "s": [3, 0, 0]}, {"t": "正好充电，舒服", "s": [0, 2, 2]}, {"t": "会想很多事，停不下来", "s": [0, 1, 3]}, {"t": "安排满满，效率很高", "s": [1, 3, 0]}]}, {"q": "你更讨厌哪种感觉？", "o": [{"t": "被冷落、没人理", "s": [3, 0, 2]}, {"t": "失控、计划被打乱", "s": [0, 3, 1]}, {"t": "被误解、说不清", "s": [1, 1, 3]}, {"t": "被束缚、没自由", "s": [2, 1, 1]}]}, {"q": "新环境第一天，你会？", "o": [{"t": "主动认识人", "s": [3, 1, 0]}, {"t": "先摸清规则再行动", "s": [0, 3, 1]}, {"t": "观察谁好相处", "s": [1, 2, 3]}, {"t": "低调做事，不出头", "s": [0, 2, 2]}]}, {"q": "你安慰朋友的方式是？", "o": [{"t": "陪玩陪吃，转移注意力", "s": [3, 0, 1]}, {"t": "帮分析问题出在哪", "s": [0, 3, 1]}, {"t": "认真听，共情到落泪", "s": [1, 0, 3]}, {"t": "默默陪着，不多话", "s": [0, 1, 3]}]}, {"q": "深夜睡不着时，脑子里多是？", "o": [{"t": "明天要玩什么", "s": [2, 0, 1]}, {"t": "复盘今天说错的话", "s": [0, 2, 3]}, {"t": "未来计划和待办", "s": [0, 3, 0]}, {"t": "一段旋律或画面", "s": [1, 0, 3]}]}, {"q": "你对规则的态度？", "o": [{"t": "能绕就绕，灵活点", "s": [3, 0, 0]}, {"t": "规则就是规则，照做", "s": [0, 3, 0]}, {"t": "看合不合理再决定", "s": [1, 3, 1]}, {"t": "表面遵守，私下有自己的", "s": [1, 2, 2]}]}, {"q": "朋友说你“看不透”，你觉得？", "o": [{"t": "我明明很简单啊", "s": [3, 0, 1]}, {"t": "有点得意，保持神秘", "s": [1, 2, 2]}, {"t": "其实是我不想说太多", "s": [0, 2, 3]}, {"t": "无所谓，随他们想", "s": [1, 3, 0]}]}, {"q": "压力大时你会？", "o": [{"t": "找人倾诉或大吃一顿", "s": [3, 0, 2]}, {"t": "一个人扛，理清再说", "s": [0, 3, 1]}, {"t": "表面没事，夜里崩溃", "s": [0, 1, 3]}, {"t": "运动/收拾房间发泄", "s": [2, 2, 0]}]}, {"q": "你最想被夸哪一句？", "o": [{"t": "你真有趣", "s": [3, 0, 1]}, {"t": "你真靠谱", "s": [0, 3, 0]}, {"t": "你真懂我", "s": [1, 0, 3]}, {"t": "你真有主见", "s": [1, 3, 1]}]}, {"q": "如果人生是部电影，你是？", "o": [{"t": "主角，镜头跟着我", "s": [3, 0, 1]}, {"t": "幕后导演，掌控全局", "s": [1, 3, 1]}, {"t": "旁白，什么都看得清", "s": [0, 3, 2]}, {"t": "彩蛋，出现时最惊喜", "s": [1, 1, 3]}]}];
+const TYPES=[{"name": "表面随和 · 内心主见型", "c": [45, 75, 65], "desc": "你看起来好说话、不争不抢，但心里有自己的判断和底线。很多事你不是没意见，只是不想浪费力气争。真正触到原则时，你比谁都坚定。", "strength": "包容、稳重、关键时刻靠得住", "watch": "容易被当成没脾气，委屈自己成全别人", "tips": ["重要决定提前说清你的想法，别等被安排", "学会拒绝一两次，关系不会因此变差", "给自己留一个能说真话的人或出口"], "quote": "随和是我的修养，主见是我的底线。"}, {"name": "冷静观察型", "c": [25, 90, 55], "desc": "你习惯先看、先想、再行动。情绪很少写在脸上，分析能力强，别人慌的时候你反而最清醒。你不爱热闹，但看人看事往往很准。", "strength": "理性、洞察力强、情绪稳定", "watch": "想太多错过时机，显得有距离感", "tips": ["给思考设个截止时间，先完成再完美", "偶尔主动表达感受，别人才走得近你", "把观察到的好意说出口，别只放在心里"], "quote": "我不吵闹，但我都看在眼里。"}, {"name": "热情藏锋型", "c": [90, 55, 45], "desc": "你外向热闹、感染力强，是人群里的气氛来源。但你的热情有分寸，真正的野心和实力你很少全盘托出，关键时刻才露一手。", "strength": "感染力、行动力、人缘好", "watch": "容易被低估深度，或精力透支", "tips": ["把目标拆小步，热情才能持续", "重要计划先做后说，惊喜感更强", "累的时候允许自己安静，不用一直营业"], "quote": "热闹是我的外衣，野心藏在心里。"}, {"name": "独处充电型", "c": [15, 60, 70], "desc": "你需要大量独处来恢复能量。社交对你不是必需品，深度交流比热闹聚会更重要。你的内心世界丰富，只是很少向外展示。", "strength": "专注、自洽、精神世界丰富", "watch": "容易被误会冷漠，错过机会", "tips": ["提前告诉朋友你的节奏，减少误会", "保留一两个固定社交，别完全封闭", "把独处时的想法记录下来，是你的宝藏"], "quote": "安静不是孤单，是我在充电。"}, {"name": "细腻共情型", "c": [50, 35, 95], "desc": "你对情绪极其敏感，能察觉别人没说出口的感受。共情力是你的天赋，但也让你容易被别人的情绪影响，替所有人操心。", "strength": "共情、温柔、体贴入微", "watch": "容易内耗，把别人的事当自己的", "tips": ["分清“他的情绪”和“我的责任”", "每天给自己一段不回消息的时间", "难受时先照顾自己，再去安慰别人"], "quote": "我能感受到所有人，也要学会感受自己。"}, {"name": "果断行动型", "c": [75, 85, 25], "desc": "你目标感强、做事干脆，不喜欢拖泥带水。隐藏的一面是：你其实很在意结果，只是习惯用行动代替表达，脆弱很少示人。", "strength": "执行力、决断力、抗压", "watch": "容易显得强势，忽略感受", "tips": ["重要关系里多说一句“我在乎”", "允许计划有弹性，不必事事掌控", "累了就休息，示弱不丢人"], "quote": "我不说难，但我会做到。"}];
+
+let i=0,ans=[];
+const $=id=>document.getElementById(id);
+function show(id){['home','quiz','result'].forEach(x=>$(x).style.display=x===id?'block':'none')}
+function start(){i=0;ans=[];show('quiz');render()}
+function render(){
+ $('prog').style.width=(i/Q.length*100)+'%';
+ $('qnum').textContent='第 '+(i+1)+' / '+Q.length+' 题';
+ $('qtext').textContent=Q[i].q;
+ $('opts').innerHTML=Q[i].o.map((o,j)=>'<button class="opt" onclick="pick('+j+')">'+o.t+'</button>').join('');
+ $('back').style.display=i?'block':'none';
+}
+function pick(j){ans[i]=j;if(i<Q.length-1){i++;render()}else{finish()}}
+function back(){if(i>0){i--;render()}}
+function finish(){
+ let s=[0,0,0],mx=[0,0,0];
+ Q.forEach((q,idx)=>{q.o[ans[idx]].s.forEach((v,k)=>s[k]+=v);
+   [0,1,2].forEach(k=>mx[k]+=Math.max(...q.o.map(o=>o.s[k])))});
+ let d=s.map((v,k)=>Math.round(v/mx[k]*100));
+ let best=null,bd=1e9;
+ TYPES.forEach(t=>{let dist=t.c.reduce((a,c,k)=>a+Math.pow(c-d[k],2),0);if(dist<bd){bd=dist;best=t}});
+ let total=Math.round(d.reduce((a,b)=>a+b,0)/3);
+ $('score').textContent=total;
+ $('typename').textContent=best.name;
+ $('dims').innerHTML=DIMS.map((n,k)=>'<div class="dim"><label><span>'+n+'</span><b>'+d[k]+'</b></label><div class="bar"><i style="width:'+d[k]+'%;background:linear-gradient(90deg,'+C1+','+C2+')"></i></div></div>').join('');
+ $('desc').textContent=best.desc;
+ $('strength').textContent=best.strength;
+ $('watch').textContent=best.watch;
+ $('tips').innerHTML=best.tips.map(t=>'<li>'+t+'</li>').join('');
+ $('quote').textContent=best.quote;
+ window._share='我测了《'+TITLE+'》，结果是【'+best.name+'】，综合指数 '+total+'。'+best.quote;
+ show('result');window.scrollTo(0,0);
+}
+function copyShare(){navigator.clipboard&&navigator.clipboard.writeText(window._share);alert('分享文案已复制')}
+
+</script></body></html>

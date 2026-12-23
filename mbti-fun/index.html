@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MBTI趣味版：你的社交人格</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2e2a33;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+.card{background:rgba(255,255,255,.94);border-radius:24px;padding:28px 22px;box-shadow:0 18px 50px rgba(80,70,140,.16)}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
+h1{font-size:30px;line-height:1.25;margin:16px 0 10px}
+.sub{color:#6f6878;line-height:1.7;font-size:15px}
+.meta{display:flex;gap:10px;margin:20px 0}.meta div{flex:1;border-radius:14px;padding:12px;text-align:center;font-size:13px;color:#7c7488}.meta b{display:block;font-size:18px;color:#2e2a33}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer}
+.btn:active{transform:scale(.99)}.ghost{background:#fff;box-shadow:none;margin-top:12px;border:1.5px solid #ddd;color:#2e2a33}
+.note{font-size:12px;color:#9a92a6;text-align:center;line-height:1.6;margin-top:16px}
+.bar{height:8px;background:#eeeaf6;border-radius:99px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.qnum{font-size:13px;font-weight:700}.qtext{font-size:21px;font-weight:700;line-height:1.5;margin:12px 0 22px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e6e0f0;border-radius:16px;padding:16px;margin:10px 0;font-size:16px;line-height:1.5;cursor:pointer;color:#2e2a33}
+.opt:hover{border-color:#b7a6e8;background:#faf8ff}
+.dim{margin:14px 0}.dim label{display:flex;justify-content:space-between;font-size:14px;color:#5c5568}
+.score{font-size:52px;font-weight:800;text-align:center;margin:8px 0}
+.type{text-align:center;font-size:26px;font-weight:800}
+.sec{margin-top:20px}.sec h3{font-size:16px;margin:0 0 8px}.sec p,.sec li{color:#5c5568;line-height:1.75;font-size:15px}
+ul{padding-left:20px;margin:6px 0}.quote{background:#f7f4ff;border-radius:14px;padding:14px 16px;line-height:1.7;color:#4c445e}
+
+body{background:linear-gradient(160deg,#fff3e6,#e6f4ff 55%,#eafff3)}.badge{background:#fff0e0;color:#e8873a}.btn{background:linear-gradient(90deg,#e8873a,#4fb3c9)}
+.meta div{background:#fff0e0}.bar i{background:linear-gradient(90deg,#e8873a,#4fb3c9)}.qnum{color:#e8873a}.score{color:#e8873a}
+</style></head><body><div class="wrap"><div class="card">
+<div id="home"><span class="badge">社交人格 · 趣味自测</span>
+<h1>MBTI趣味版：你的社交人格</h1><p class="sub">借一点MBTI的灵感，用16道题看看你的社交人格：是阳光主理人，还是深夜哲思家？趣味称呼，非官方诊断。</p>
+<div class="meta"><div><b>16</b>道题</div><div><b>约2分钟</b>完成</div><div><b>6种</b>类型</div></div>
+<button class="btn" onclick="start()">开始测试</button>
+<p class="note">凭第一感觉选最像你的选项，没有对错。<br>本测试为趣味自测，类型为趣味称呼，不等同于官方MBTI测评或任何心理诊断，结果仅供参考。</p></div>
+<div id="quiz" style="display:none"><div class="bar"><i id="prog" style="width:0%"></i></div>
+<div class="qnum" id="qnum"></div><div class="qtext" id="qtext"></div><div id="opts"></div>
+<button class="btn ghost" id="back" onclick="back()">上一题</button></div>
+<div id="result" style="display:none"><span class="badge">你的结果</span>
+<div class="score" id="score"></div><p class="sub" style="text-align:center">社交人格能量指数（满分100）</p>
+<div class="type" id="typename"></div><div id="dims"></div>
+<div class="sec"><h3>类型解读</h3><p id="desc"></p></div>
+<div class="sec"><h3>你的优势</h3><p id="strength"></p></div>
+<div class="sec"><h3>容易卡住的地方</h3><p id="watch"></p></div>
+<div class="sec"><h3>给你的3条建议</h3><ul id="tips"></ul></div>
+<div class="sec"><div class="quote" id="quote"></div></div>
+<button class="btn" style="margin-top:20px" onclick="copyShare()">复制分享文案</button>
+<button class="btn ghost" onclick="start()">再测一次</button>
+<p class="note">结果页可截图保存。本测试为趣味自测，类型为趣味称呼，不等同于官方MBTI测评或任何心理诊断，结果仅供参考。</p></div>
+</div></div>
+<script>
+const TITLE="MBTI趣味版：你的社交人格",DIMS=["外向能量", "感性直觉", "计划随性"],C1="#e8873a",C2="#4fb3c9";
+const Q=[{"q": "周末终于空出来，你最想怎么过？", "o": [{"t": "约朋友出门，热闹一天", "s": [3, 1, 2]}, {"t": "睡到自然醒，看心情决定", "s": [1, 2, 3]}, {"t": "提前排好行程，一项项打卡", "s": [1, 0, 0]}, {"t": "宅家看书追剧，独自充电", "s": [0, 2, 1]}]}, {"q": "朋友聚会里，你通常是？", "o": [{"t": "气氛担当，主动抛话题", "s": [3, 1, 2]}, {"t": "听大家聊，偶尔接一句", "s": [1, 2, 1]}, {"t": "帮大家点菜、安排座位", "s": [2, 0, 0]}, {"t": "和一两个人深聊就够了", "s": [0, 3, 1]}]}, {"q": "看到一片晚霞，你第一反应是？", "o": [{"t": "拍照发朋友圈，喊朋友一起看", "s": [3, 2, 2]}, {"t": "心里一动，想到很多故事", "s": [0, 3, 2]}, {"t": "好看，但先把手头事做完", "s": [0, 0, 0]}, {"t": "停下来发会儿呆，享受当下", "s": [1, 3, 3]}]}, {"q": "做旅行攻略时你更像？", "o": [{"t": "只订机票酒店，到了再说", "s": [2, 1, 3]}, {"t": "列好每天路线和备选方案", "s": [0, 0, 0]}, {"t": "收藏一堆帖子，临行前拼凑", "s": [1, 2, 2]}, {"t": "跟着感觉走，错过也无所谓", "s": [1, 3, 3]}]}, {"q": "团队讨论卡住了，你会？", "o": [{"t": "先说个想法，把气氛带起来", "s": [3, 2, 2]}, {"t": "梳理逻辑，找出卡点在哪", "s": [1, 0, 0]}, {"t": "感受大家的情绪，先安抚一下", "s": [1, 3, 1]}, {"t": "换个角度，提个意想不到的点子", "s": [2, 3, 3]}]}, {"q": "收到一条语气有点冷的消息，你会？", "o": [{"t": "直接问：你是不是不高兴了？", "s": [3, 1, 1]}, {"t": "反复看几遍，猜对方的意思", "s": [0, 3, 2]}, {"t": "先放一放，忙完再回", "s": [0, 0, 1]}, {"t": "回个表情包，把气氛缓和下来", "s": [2, 2, 3]}]}, {"q": "你的桌面/房间通常是？", "o": [{"t": "东西各就各位，找起来方便", "s": [0, 0, 0]}, {"t": "看着乱，但我知道在哪", "s": [1, 1, 3]}, {"t": "有喜欢的小摆件，很有氛围", "s": [1, 3, 2]}, {"t": "经常有朋友来，热热闹闹", "s": [3, 1, 2]}]}, {"q": "学一样新东西，你偏好？", "o": [{"t": "和朋友一起学，互相打气", "s": [3, 1, 1]}, {"t": "先看原理，理解了再动手", "s": [0, 1, 0]}, {"t": "直接上手试，错了再调整", "s": [2, 2, 3]}, {"t": "找有感觉的老师/博主跟着学", "s": [1, 3, 2]}]}, {"q": "计划被临时打乱，你会？", "o": [{"t": "有点烦，但马上重排计划", "s": [1, 0, 0]}, {"t": "没关系，新安排说不定更好", "s": [2, 2, 3]}, {"t": "先吐槽两句，再接受现实", "s": [3, 2, 2]}, {"t": "需要一点时间消化情绪", "s": [0, 3, 1]}]}, {"q": "你更喜欢哪种夸奖？", "o": [{"t": "你真有趣，跟你在一起很开心", "s": [3, 1, 2]}, {"t": "你真有想法，角度很独特", "s": [1, 3, 2]}, {"t": "你真靠谱，交给你放心", "s": [0, 0, 0]}, {"t": "你真懂我，一下就明白了", "s": [1, 3, 1]}]}, {"q": "面对一个大任务，你的第一步是？", "o": [{"t": "拆成小步骤，排好时间表", "s": [0, 0, 0]}, {"t": "先做最有感觉的那部分", "s": [1, 3, 3]}, {"t": "找人一起商量，分工合作", "s": [3, 1, 1]}, {"t": "先想清楚最终想要什么效果", "s": [0, 2, 0]}]}, {"q": "在陌生场合，你通常？", "o": [{"t": "主动打招呼，很快聊起来", "s": [3, 1, 2]}, {"t": "观察一会儿，再找切入点", "s": [0, 2, 1]}, {"t": "找个熟人待着，比较安心", "s": [1, 2, 0]}, {"t": "随缘，聊得来就聊", "s": [1, 2, 3]}]}, {"q": "你做决定时更信任？", "o": [{"t": "直觉，第一感觉往往很准", "s": [1, 3, 3]}, {"t": "数据和利弊分析", "s": [0, 0, 0]}, {"t": "朋友们的意见和反馈", "s": [3, 1, 1]}, {"t": "内心是否真正喜欢", "s": [0, 3, 2]}]}, {"q": "理想的一天是？", "o": [{"t": "见朋友、吃美食、笑个不停", "s": [3, 1, 2]}, {"t": "按计划完成所有待办，成就感满满", "s": [0, 0, 0]}, {"t": "漫无目的地逛，遇见小惊喜", "s": [1, 3, 3]}, {"t": "安静独处，想通一件心事", "s": [0, 3, 1]}]}, {"q": "朋友临时喊你出门，你会？", "o": [{"t": "走！换衣服就出发", "s": [3, 1, 3]}, {"t": "看时间安排，能去就去", "s": [1, 0, 0]}, {"t": "问清楚去哪、都有谁再决定", "s": [1, 1, 0]}, {"t": "今天想宅家，改天再约", "s": [0, 2, 1]}]}, {"q": "你希望别人眼中的你是？", "o": [{"t": "阳光开朗，充满能量", "s": [3, 1, 2]}, {"t": "温柔细腻，很好相处", "s": [1, 3, 1]}, {"t": "稳重有序，值得信赖", "s": [0, 0, 0]}, {"t": "自由随性，不被定义", "s": [1, 2, 3]}]}];
+const TYPES=[{"name": "阳光主理人型", "c": [90, 50, 55], "desc": "你自带热场能力，走到哪儿都能把气氛带起来，也愿意张罗安排。朋友眼里你既好玩又靠谱，是聚会里不可或缺的那个人。", "strength": "感染力强、行动力快、人缘好", "watch": "容易把所有人的情绪都扛在自己身上，累了也不说", "tips": ["累的时候允许自己“下线”，不用一直营业", "重要安排提前分工，别一个人全包", "留一点独处时间给自己充电"], "quote": "热闹是我的主场，快乐可以共享。"}, {"name": "深夜哲思家型", "c": [20, 90, 50], "desc": "你外表安静，内心却有一整个宇宙。喜欢想事情、琢磨意义，对情绪和细节的感知比大多数人敏锐，深聊比闲聊更让你舒服。", "strength": "洞察力强、共情深、想法独特", "watch": "想太多容易内耗，行动被思考拖住", "tips": ["给思考设个截止点，先做一小步", "把想法写下来，别只在脑子里转", "主动约一两个聊得来的人，别等缘分"], "quote": "安静不是没想法，是想法太多了。"}, {"name": "快乐探险家型", "c": [80, 70, 95], "desc": "你讨厌一成不变，喜欢新鲜感和说走就走。计划对你只是参考，惊喜才是正餐。和你在一起，日子很难无聊。", "strength": "好奇心强、适应力好、快乐感染力强", "watch": "容易三分钟热度，收尾和坚持是短板", "tips": ["给热爱的事设个最小坚持目标", "重要事项提前设提醒，防遗忘", "新鲜感和责任感可以兼得，试试二八分"], "quote": "人生苦短，先出发再说。"}, {"name": "稳稳规划师型", "c": [35, 25, 10], "desc": "你做事有条理、讲逻辑，喜欢一切尽在掌握。别人慌乱的时候，你已经列好清单了。靠谱，是你最稳定的标签。", "strength": "条理清晰、执行稳定、值得信赖", "watch": "计划被打乱时容易焦躁，对自己要求偏高", "tips": ["给计划留20%弹性空间", "偶尔允许“差不多就行”", "把休息也写进日程表里"], "quote": "心中有数，脚下有路。"}, {"name": "温柔共情者型", "c": [55, 95, 45], "desc": "你对人的情绪特别敏感，谁不开心你第一个察觉。你愿意倾听、愿意体谅，是朋友们的“情绪树洞”和安心来源。", "strength": "共情力强、体贴、善解人意", "watch": "容易忽略自己的感受，替别人操心过度", "tips": ["先问自己累不累，再去照顾别人", "学会说“这次我帮不了”", "你的感受同样值得被听见"], "quote": "我懂你的难，也请懂我的好。"}, {"name": "冷静行动派型", "c": [60, 20, 35], "desc": "你话不多但做事干脆，目标感强，不喜欢拖泥带水。社交对你讲究效率，判断靠事实，行动比表态更能说明一切。", "strength": "果断、高效、抗压能力强", "watch": "容易显得有距离感，忽略情绪表达", "tips": ["重要关系里多说一句感受", "给团队留一点讨论空间", "偶尔慢下来，不必事事最优解"], "quote": "少说多做，结果说话。"}];
+let i=0,ans=[];
+const $=id=>document.getElementById(id);
+function show(id){['home','quiz','result'].forEach(x=>$(x).style.display=x===id?'block':'none')}
+function start(){i=0;ans=[];show('quiz');render()}
+function render(){$('prog').style.width=(i/Q.length*100)+'%';$('qnum').textContent='第 '+(i+1)+' / '+Q.length+' 题';$('qtext').textContent=Q[i].q;$('opts').innerHTML=Q[i].o.map((o,j)=>'<button class="opt" onclick="pick('+j+')">'+o.t+'</button>').join('');$('back').style.display=i?'block':'none'}
+function pick(j){ans[i]=j;if(i<Q.length-1){i++;render()}else{finish()}}
+function back(){if(i>0){i--;render()}}
+function finish(){
+ let s=[0,0,0],mx=[0,0,0];
+ Q.forEach((q,idx)=>{q.o[ans[idx]].s.forEach((v,k)=>s[k]+=v);[0,1,2].forEach(k=>mx[k]+=Math.max(...q.o.map(o=>o.s[k])))});
+ let d=s.map((v,k)=>Math.round(v/mx[k]*100));
+ let best=null,bd=1e9;
+ TYPES.forEach(t=>{let dist=t.c.reduce((a,c,k)=>a+Math.pow(c-d[k],2),0);if(dist<bd){bd=dist;best=t}});
+ let total=Math.round(d.reduce((a,b)=>a+b,0)/3);
+ $('score').textContent=total;$('typename').textContent=best.name;
+ $('dims').innerHTML=DIMS.map((n,k)=>'<div class="dim"><label><span>'+n+'</span><b>'+d[k]+'</b></label><div class="bar"><i style="width:'+d[k]+'%;background:linear-gradient(90deg,'+C1+','+C2+')"></i></div></div>').join('');
+ $('desc').textContent=best.desc;$('strength').textContent=best.strength;$('watch').textContent=best.watch;
+ $('tips').innerHTML=best.tips.map(t=>'<li>'+t+'</li>').join('');$('quote').textContent=best.quote;
+ window._share='我测了《'+TITLE+'》，结果是【'+best.name+'】，综合指数 '+total+'。'+best.quote;
+ show('result');window.scrollTo(0,0);
+}
+function copyShare(){if(navigator.clipboard){navigator.clipboard.writeText(window._share)}alert('分享文案已复制')}
+</script></body></html>

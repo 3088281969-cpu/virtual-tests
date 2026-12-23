@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>动漫角色匹配</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2e2a33;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+.card{background:rgba(255,255,255,.94);border-radius:24px;padding:28px 22px;box-shadow:0 18px 50px rgba(80,70,140,.16)}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
+h1{font-size:30px;line-height:1.25;margin:16px 0 10px}h2{font-size:24px;margin:10px 0}
+.sub{color:#6f6878;line-height:1.7;font-size:15px}
+.meta{display:flex;gap:10px;margin:20px 0}.meta div{flex:1;border-radius:14px;padding:12px;text-align:center;font-size:13px;color:#7c7488}.meta b{display:block;font-size:18px;color:#2e2a33}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer}
+.btn:active{transform:scale(.99)}.ghost{background:#fff;box-shadow:none;margin-top:12px;border:1.5px solid #ddd}
+.note{font-size:12px;color:#9a92a6;text-align:center;line-height:1.6;margin-top:16px}
+.bar{height:8px;background:#eeeaf6;border-radius:99px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.qnum{font-size:13px;font-weight:700}.qtext{font-size:21px;font-weight:700;line-height:1.5;margin:12px 0 22px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e6e0f0;border-radius:16px;padding:16px;margin:10px 0;font-size:16px;line-height:1.5;cursor:pointer;color:#2e2a33}
+.opt:hover{border-color:#b7a6e8;background:#faf8ff}
+.dim{margin:14px 0}.dim label{display:flex;justify-content:space-between;font-size:14px;color:#5c5568}
+.score{font-size:52px;font-weight:800;text-align:center;margin:8px 0}
+.type{text-align:center;font-size:26px;font-weight:800}
+.sec{margin-top:20px}.sec h3{font-size:16px;margin:0 0 8px}.sec p,.sec li{color:#5c5568;line-height:1.75;font-size:15px}
+ul{padding-left:20px;margin:6px 0}.quote{background:#f7f4ff;border-radius:14px;padding:14px 16px;line-height:1.7;color:#4c445e}
+
+body{background:linear-gradient(160deg,#fff7ed,#ecfeff 55%,#fdf2f8)}.badge{background:#ffedd5;color:#f97316}.btn{background:linear-gradient(90deg,#f97316,#06b6d4);box-shadow:0 10px 24px rgba(249,115,22,.3)}
+.meta div{background:#ffedd5}.bar i{background:linear-gradient(90deg,#f97316,#06b6d4)}.qnum{color:#f97316}.score{color:#f97316}
+</style></head><body><div class="wrap"><div class="card">
+<div id="home">
+<span class="badge">动漫原型 · 趣味自测</span>
+<h1>动漫角色匹配</h1><p class="sub">如果把你放进一部动漫，你会是哪种角色原型？16道题，测测你的热血度、温柔度和智谋度。</p>
+<div class="meta"><div><b>16</b>道题</div><div><b>约2分钟</b>完成</div><div><b>6种</b>类型</div></div>
+<button class="btn" onclick="start()">开始测试</button>
+<p class="note">凭第一感觉选最像你的选项，没有对错。<br>本测试为趣味自测，角色均为原创原型，不涉及任何具体动漫作品或角色，结果仅供参考。</p>
+</div>
+<div id="quiz" style="display:none">
+<div class="bar"><i id="prog" style="width:0%"></i></div>
+<div class="qnum" id="qnum"></div><div class="qtext" id="qtext"></div>
+<div id="opts"></div>
+<button class="btn ghost" id="back" onclick="back()">上一题</button>
+</div>
+<div id="result" style="display:none">
+<span class="badge">你的结果</span>
+<div class="score" id="score"></div>
+<p class="sub" style="text-align:center">主角光环指数（满分100）</p>
+<div class="type" id="typename"></div>
+<div id="dims"></div>
+<div class="sec"><h3>类型解读</h3><p id="desc"></p></div>
+<div class="sec"><h3>你的优势</h3><p id="strength"></p></div>
+<div class="sec"><h3>容易翻车/卡住的地方</h3><p id="watch"></p></div>
+<div class="sec"><h3>给你的3条建议</h3><ul id="tips"></ul></div>
+<div class="sec"><div class="quote" id="quote"></div></div>
+<button class="btn" style="margin-top:20px" onclick="copyShare()">复制分享文案</button>
+<button class="btn ghost" onclick="start()">再测一次</button>
+<p class="note">结果页可截图保存。本测试为趣味自测，角色均为原创原型，不涉及任何具体动漫作品或角色，结果仅供参考。</p>
+</div>
+</div></div>
+<script>
+const TITLE="动漫角色匹配",DIMS=["热血度", "温柔度", "智谋度"],C1="#f97316",C2="#06b6d4";
+const Q=[{"q": "组队冒险出发，你在队伍里通常是？", "o": [{"t": "冲在最前面开路的", "s": [3, 1, 0]}, {"t": "在后面观察、制定路线", "s": [0, 1, 3]}, {"t": "照顾大家、准备补给", "s": [0, 3, 1]}, {"t": "嘴上嫌麻烦，身体很诚实", "s": [2, 2, 1]}]}, {"q": "遇到强敌打不过，你会？", "o": [{"t": "越打越燃，绝不认输", "s": [3, 0, 1]}, {"t": "先撤退，研究对方弱点", "s": [1, 0, 3]}, {"t": "保护同伴撤离，自己殿后", "s": [2, 3, 1]}, {"t": "临场搞个出其不意的花招", "s": [2, 1, 3]}]}, {"q": "朋友低落时你怎么安慰？", "o": [{"t": "拉他去运动/吃大餐，燃起来", "s": [3, 1, 0]}, {"t": "帮他分析问题出在哪", "s": [0, 1, 3]}, {"t": "默默陪着，递上热饮", "s": [0, 3, 1]}, {"t": "讲个冷笑话逗他笑", "s": [1, 3, 0]}]}, {"q": "你最喜欢的剧情桥段是？", "o": [{"t": "绝境爆发、逆风翻盘", "s": [3, 1, 0]}, {"t": "层层布局、反转揭晓", "s": [1, 0, 3]}, {"t": "日常治愈、岁月静好", "s": [0, 3, 1]}, {"t": "嘴硬心软的别扭关心", "s": [1, 3, 1]}]}, {"q": "做决定时你更靠？", "o": [{"t": "热血和直觉，干就完了", "s": [3, 0, 1]}, {"t": "情报和推演，算无遗策", "s": [0, 0, 3]}, {"t": "大家的感受，不想有人受伤", "s": [0, 3, 1]}, {"t": "表面无所谓，心里早有数", "s": [1, 2, 3]}]}, {"q": "你的口头禅更像？", "o": [{"t": "“我绝不会放弃！”", "s": [3, 1, 0]}, {"t": "“一切都在计划之中。”", "s": [0, 0, 3]}, {"t": "“没事的，有我在。”", "s": [1, 3, 0]}, {"t": "“才、才不是为了你呢！”", "s": [2, 2, 0]}]}, {"q": "团队吵架了，你会？", "o": [{"t": "大声喊停，把话说开", "s": [3, 1, 0]}, {"t": "冷静梳理各自诉求", "s": [0, 1, 3]}, {"t": "挨个安抚，谁都不落下", "s": [0, 3, 2]}, {"t": "插科打诨把气氛带偏", "s": [1, 2, 1]}]}, {"q": "你羡慕哪种能力？", "o": [{"t": "无限体力和爆发力", "s": [3, 0, 0]}, {"t": "过目不忘和超强推理", "s": [0, 0, 3]}, {"t": "治愈他人、让人安心", "s": [0, 3, 1]}, {"t": "看透人心、掌控全局", "s": [1, 0, 3]}]}, {"q": "被误解时你的反应？", "o": [{"t": "用行动证明，懒得解释", "s": [3, 0, 1]}, {"t": "不动声色，等真相自己浮现", "s": [0, 1, 3]}, {"t": "有点委屈，但先体谅对方", "s": [0, 3, 1]}, {"t": "嘴硬回怼，回家偷偷难过", "s": [2, 2, 1]}]}, {"q": "休息日你最想？", "o": [{"t": "户外撒野、挑战新事物", "s": [3, 1, 0]}, {"t": "看书下棋、研究新策略", "s": [0, 1, 3]}, {"t": "做饭烘焙、照顾植物宠物", "s": [0, 3, 1]}, {"t": "宅家追番打游戏吐槽", "s": [1, 2, 1]}]}, {"q": "你对“反派”的看法是？", "o": [{"t": "打倒他就对了，立场分明", "s": [3, 0, 1]}, {"t": "他的布局确实值得研究", "s": [1, 0, 3]}, {"t": "他也许有苦衷，想了解他", "s": [0, 3, 2]}, {"t": "魅力反派比主角还带感", "s": [2, 0, 3]}]}, {"q": "重要比赛/考试前夜，你？", "o": [{"t": "热血沸腾，恨不得马上开始", "s": [3, 0, 1]}, {"t": "复盘策略，查漏补缺", "s": [0, 1, 3]}, {"t": "给队友/朋友打气送温暖", "s": [1, 3, 1]}, {"t": "表面摆烂，偷偷加练", "s": [2, 1, 2]}]}, {"q": "你希望别人怎么形容你？", "o": [{"t": "可靠的领袖，跟着他有劲", "s": [3, 1, 1]}, {"t": "深不可测，永远有后手", "s": [0, 0, 3]}, {"t": "像太阳一样温暖", "s": [1, 3, 0]}, {"t": "有趣的灵魂，快乐源泉", "s": [2, 2, 0]}]}, {"q": "发现同伴有秘密瞒着你，你？", "o": [{"t": "直接问，咱们之间没秘密", "s": [3, 1, 0]}, {"t": "默默观察，自己拼出真相", "s": [0, 1, 3]}, {"t": "等他愿意说时再听", "s": [0, 3, 2]}, {"t": "装作不在意，其实很在意", "s": [1, 2, 2]}]}, {"q": "如果能选一个超能力，你选？", "o": [{"t": "力量强化，一拳破局", "s": [3, 0, 0]}, {"t": "预知未来，步步为营", "s": [0, 0, 3]}, {"t": "治愈术，守护所有人", "s": [1, 3, 1]}, {"t": "变身/分身，整活无敌", "s": [2, 1, 2]}]}, {"q": "故事大结局，你最想看到？", "o": [{"t": "主角团大获全胜，热血收尾", "s": [3, 1, 0]}, {"t": "伏笔全回收，智商被尊重", "s": [1, 0, 3]}, {"t": "所有人平安幸福，日常继续", "s": [0, 3, 1]}, {"t": "反派洗白/留个意味深长的笑", "s": [1, 1, 3]}]}];
+const TYPES=[{"name": "热血主角型", "c": [95, 55, 35], "desc": "你就是故事的主角模板：热血、直接、永不认输。越是绝境你越燃，朋友低落时你第一个冲上去打气。你的人生信条是行动胜过一切想太多，感染力是你的超能力。", "strength": "行动力爆表、感染力强、逆境中越战越勇", "watch": "容易冲动上头，计划性不足时容易吃亏", "tips": ["冲之前花一分钟想想后果，热血更持久", "把大目标拆成小关卡，一关关打", "累了就休息，主角也需要恢复体力"], "quote": "绝不认输，就是我的主角光环。"}, {"name": "冷静军师型", "c": [30, 45, 95], "desc": "你是队伍里的大脑。别人冲锋时你在观察，别人慌乱时你在推演。你的安全感来自情报和计划，伏笔、反转、布局是你的快乐源泉。低调，但关键时刻一句话定乾坤。", "strength": "逻辑缜密、冷静沉着、看问题一针见血", "watch": "想太多错过时机，显得有距离感", "tips": ["给推演设个截止点，先行动再修正", "把想法说出来，队友才能配合你", "偶尔放下计划，享受一次意外之喜"], "quote": "一切，都在计划之中。"}, {"name": "治愈系型", "c": [35, 95, 50], "desc": "你是行走的治愈光环。温柔、体贴、让人安心，队伍里谁受伤低落都会想到你。你的力量不在于打败谁，而在于让所有人都能好好地继续走下去。", "strength": "温柔治愈、共情力强、是团队的定海神针", "watch": "容易把所有人的情绪都扛在自己身上", "tips": ["先照顾好自己，再去治愈别人", "学会说“这次我也需要休息”", "你的温柔很珍贵，别对所有人无差别发放"], "quote": "没事的，有我在。"}, {"name": "傲娇型", "c": [70, 40, 60], "desc": "嘴上说着“才不是为了你”，身体却比谁都诚实。你热血又别扭，关心人也要绕个弯子，表面不在意、心里记得清清楚楚。懂你的人都知道，你的温柔都藏在行动里。", "strength": "重情重义、行动派关心、反差感拉满", "watch": "嘴硬容易让好意被误解，错过表达时机", "tips": ["重要的话试着直说一次，效果超乎想象", "别扭完记得补一句真心话", "接受别人的好意时，大方说谢谢"], "quote": "才、才不是特意为你做的呢。"}, {"name": "反派魅力型", "c": [65, 20, 90], "desc": "你身上有种危险又迷人的气质：智谋在线、气场强大、行事不按常理。你未必是坏人，但你拒绝当无聊的好人。你的魅力在于看透规则之后，依然选择自己的路。", "strength": "气场强大、智谋过人、个性鲜明不随波逐流", "watch": "容易显得难以接近，或被误解动机", "tips": ["魅力之外留一点真诚给在乎的人", "把智谋用在建设上，格局会更大", "不必事事唱反调，偶尔合群也无妨"], "quote": "我不是反派，我只是不按你的剧本走。"}, {"name": "搞笑担当型", "c": [85, 75, 25], "desc": "你是团队的快乐源泉。热血归热血，整活归整活，气氛再僵你一句话就能破冰。你的乐观不是没心没肺，而是看透生活的难之后，依然选择笑着往前走。", "strength": "幽默乐观、气氛担当、抗压能力一流", "watch": "容易用搞笑掩盖真实情绪，没人知道你难过", "tips": ["难过时允许自己不搞笑一次", "把快乐分给别人，也留一份给自己", "认真起来的时候，你其实超可靠"], "quote": "只要我还在笑，故事就还没结束。"}];
+
+let i=0,ans=[];
+const $=id=>document.getElementById(id);
+function show(id){['home','quiz','result'].forEach(x=>$(x).style.display=x===id?'block':'none')}
+function start(){i=0;ans=[];show('quiz');render()}
+function render(){
+ $('prog').style.width=(i/Q.length*100)+'%';
+ $('qnum').textContent='第 '+(i+1)+' / '+Q.length+' 题';
+ $('qtext').textContent=Q[i].q;
+ $('opts').innerHTML=Q[i].o.map((o,j)=>'<button class="opt" onclick="pick('+j+')">'+o.t+'</button>').join('');
+ $('back').style.display=i?'block':'none';
+}
+function pick(j){ans[i]=j;if(i<Q.length-1){i++;render()}else{finish()}}
+function back(){if(i>0){i--;render()}}
+function finish(){
+ let s=[0,0,0],mx=[0,0,0];
+ Q.forEach((q,idx)=>{q.o[ans[idx]].s.forEach((v,k)=>s[k]+=v);
+   [0,1,2].forEach(k=>mx[k]+=Math.max(...q.o.map(o=>o.s[k])))});
+ let d=s.map((v,k)=>Math.round(v/mx[k]*100));
+ let best=null,bd=1e9;
+ TYPES.forEach(t=>{let dist=t.c.reduce((a,c,k)=>a+Math.pow(c-d[k],2),0);if(dist<bd){bd=dist;best=t}});
+ let total=Math.round(d.reduce((a,b)=>a+b,0)/3);
+ $('score').textContent=total;
+ $('typename').textContent=best.name;
+ $('dims').innerHTML=DIMS.map((n,k)=>'<div class="dim"><label><span>'+n+'</span><b>'+d[k]+'</b></label><div class="bar"><i style="width:'+d[k]+'%;background:linear-gradient(90deg,'+C1+','+C2+')"></i></div></div>').join('');
+ $('desc').textContent=best.desc;
+ $('strength').textContent=best.strength;
+ $('watch').textContent=best.watch;
+ $('tips').innerHTML=best.tips.map(t=>'<li>'+t+'</li>').join('');
+ $('quote').textContent=best.quote;
+ window._share='我测了《'+TITLE+'》，结果是【'+best.name+'】，综合指数 '+total+'。'+best.quote;
+ show('result');window.scrollTo(0,0);
+}
+function copyShare(){navigator.clipboard&&navigator.clipboard.writeText(window._share);alert('分享文案已复制')}
+
+</script></body></html>

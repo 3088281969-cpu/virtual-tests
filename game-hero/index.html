@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>你是哪种游戏英雄</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2e2a33;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+.card{background:rgba(255,255,255,.94);border-radius:24px;padding:28px 22px;box-shadow:0 18px 50px rgba(80,70,140,.16)}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
+h1{font-size:30px;line-height:1.25;margin:16px 0 10px}h2{font-size:24px;margin:10px 0}
+.sub{color:#6f6878;line-height:1.7;font-size:15px}
+.meta{display:flex;gap:10px;margin:20px 0}.meta div{flex:1;border-radius:14px;padding:12px;text-align:center;font-size:13px;color:#7c7488}.meta b{display:block;font-size:18px;color:#2e2a33}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer}
+.btn:active{transform:scale(.99)}.ghost{background:#fff;color:#5c5568;box-shadow:none;margin-top:12px;border:1.5px solid #ddd}
+.note{font-size:12px;color:#9a92a6;text-align:center;line-height:1.6;margin-top:16px}
+.bar{height:8px;background:#eeeaf6;border-radius:99px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.qnum{font-size:13px;font-weight:700}.qtext{font-size:21px;font-weight:700;line-height:1.5;margin:12px 0 22px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e6e0f0;border-radius:16px;padding:16px;margin:10px 0;font-size:16px;line-height:1.5;cursor:pointer;color:#2e2a33}
+.opt:hover{border-color:#b7a6e8;background:#faf8ff}
+.dim{margin:14px 0}.dim label{display:flex;justify-content:space-between;font-size:14px;color:#5c5568}
+.score{font-size:52px;font-weight:800;text-align:center;margin:8px 0}
+.type{text-align:center;font-size:26px;font-weight:800}
+.sec{margin-top:20px}.sec h3{font-size:16px;margin:0 0 8px}.sec p,.sec li{color:#5c5568;line-height:1.75;font-size:15px}
+ul{padding-left:20px;margin:6px 0}.quote{background:#f7f4ff;border-radius:14px;padding:14px 16px;line-height:1.7;color:#4c445e}
+
+body{background:linear-gradient(160deg,#fff1e6,#ffe9f3 55%,#e9e4ff)}.badge{background:#ffe4d6;color:#e4572e}.btn{background:linear-gradient(90deg,#e4572e,#7c3aed);box-shadow:0 10px 24px rgba(90,80,160,.28)}
+.meta div{background:#fff4ec}.bar i{background:linear-gradient(90deg,#e4572e,#7c3aed)}.qnum{color:#e4572e}.score{color:#e4572e}
+.quote{background:#fff4ec}
+</style></head><body><div class="wrap"><div class="card">
+<div id="home">
+<span class="badge">游戏英雄 · 趣味自测</span>
+<h1>你是哪种游戏英雄</h1><p class="sub">冲锋、守护、绕后还是指挥？16道题，看看你的游戏风格最像哪种英雄原型。</p>
+<div class="meta"><div><b>16</b>道题</div><div><b>约2分钟</b>完成</div><div><b>6种</b>类型</div></div>
+<button class="btn" onclick="start()">开始测试</button>
+<p class="note">凭第一感觉选最像你的选项，没有对错。<br>本测试为趣味自测，英雄类型均为原创原型称呼，不对应任何真实游戏角色，结果仅供娱乐参考。</p>
+</div>
+<div id="quiz" style="display:none">
+<div class="bar"><i id="prog" style="width:0%"></i></div>
+<div class="qnum" id="qnum"></div><div class="qtext" id="qtext"></div>
+<div id="opts"></div>
+<button class="btn ghost" id="back" onclick="back()">上一题</button>
+</div>
+<div id="result" style="display:none">
+<span class="badge">你的结果</span>
+<div class="score" id="score"></div>
+<p class="sub" style="text-align:center">英雄能量指数（满分100）</p>
+<div class="type" id="typename"></div>
+<div id="dims"></div>
+<div class="sec"><h3>类型解读</h3><p id="desc"></p></div>
+<div class="sec"><h3>你的高光时刻</h3><p id="strength"></p></div>
+<div class="sec"><h3>容易翻车的地方</h3><p id="watch"></p></div>
+<div class="sec"><h3>给你的3条上分小建议</h3><ul id="tips"></ul></div>
+<div class="sec"><div class="quote" id="quote"></div></div>
+<button class="btn" style="margin-top:20px" onclick="copyShare()">复制分享文案</button>
+<button class="btn ghost" onclick="start()">再测一次</button>
+<p class="note">结果页可截图保存。本测试为趣味自测，类型为原创原型，不对应任何真实游戏/动漫角色，不构成任何专业评价，结果仅供娱乐参考。</p>
+</div>
+</div></div>
+<script>
+const TITLE="你是哪种游戏英雄",DIMS=["进攻欲", "团队感", "操作欲"],C1="#e4572e",C2="#7c3aed";
+const Q=[{"q": "开局选位置，你最想拿哪种角色？", "o": [{"t": "冲在最前面的近战，见面就打", "s": [3, 0, 1]}, {"t": "能扛能保的坦克/辅助，护住队友", "s": [0, 3, 1]}, {"t": "身法灵活的刺客，绕后切人", "s": [2, 0, 3]}, {"t": "远程输出，站位拉扯打消耗", "s": [1, 1, 3]}]}, {"q": "队友被围了，你的第一反应？", "o": [{"t": "直接冲进去，救人顺便反打", "s": [3, 2, 1]}, {"t": "先看地图，喊其他人一起包过去", "s": [1, 3, 1]}, {"t": "绕到侧面找机会秒掉关键敌人", "s": [2, 1, 3]}, {"t": "在后排给技能掩护，不轻易上头", "s": [0, 3, 2]}]}, {"q": "一局游戏里，你最享受哪种时刻？", "o": [{"t": "一波团战打满输出，热血沸腾", "s": [3, 1, 2]}, {"t": "全队配合默契，稳稳拿下", "s": [1, 3, 1]}, {"t": "秀了一波极限操作，自己都惊了", "s": [2, 0, 3]}, {"t": "默默发育，最后装备成型接管", "s": [1, 1, 2]}]}, {"q": "逆风局比分落后，你会？", "o": [{"t": "找机会开团，不打更没机会", "s": [3, 1, 1]}, {"t": "稳住心态，守塔等队友发育", "s": [0, 3, 1]}, {"t": "单带偷资源，拉扯找破绽", "s": [2, 0, 3]}, {"t": "复盘失误，调整出装和打法", "s": [0, 2, 3]}]}, {"q": "你练新角色的方式更像？", "o": [{"t": "直接实战，边打边学", "s": [3, 0, 2]}, {"t": "先看攻略和队友配合思路", "s": [0, 3, 2]}, {"t": "训练场反复练连招手感", "s": [1, 0, 3]}, {"t": "玩几把看看顺不顺手再说", "s": [1, 1, 1]}]}, {"q": "组队时你最常扮演的角色是？", "o": [{"t": "冲锋的那个，气氛也靠我带", "s": [3, 2, 1]}, {"t": "报点、指挥、提醒大家撤退", "s": [1, 3, 2]}, {"t": "话不多，关键时刻出手", "s": [2, 0, 3]}, {"t": "补位型，缺什么我玩什么", "s": [0, 3, 1]}]}, {"q": "被对手单杀了一次，你会？", "o": [{"t": "不服，马上想打回来", "s": [3, 0, 2]}, {"t": "叫队友来帮，找回场子", "s": [1, 3, 1]}, {"t": "记住他的习惯，下次反蹲他", "s": [1, 1, 3]}, {"t": "先稳住发育，不再给机会", "s": [0, 2, 2]}]}, {"q": "你更喜欢哪种胜利方式？", "o": [{"t": "正面碾压，打得痛快", "s": [3, 1, 1]}, {"t": "运营拉扯，步步为营", "s": [0, 3, 2]}, {"t": "绝境翻盘，一波定胜负", "s": [3, 1, 3]}, {"t": "队友都发挥好，赢得轻松", "s": [0, 3, 0]}]}, {"q": "选装备/天赋时你更看重？", "o": [{"t": "伤害拉满，输出就是王道", "s": [3, 0, 2]}, {"t": "能保命、能给团队增益", "s": [0, 3, 1]}, {"t": "冷却和移速，操作空间大", "s": [1, 0, 3]}, {"t": "性价比高，容错率好", "s": [0, 2, 2]}]}, {"q": "朋友说你打游戏最大的特点是？", "o": [{"t": "敢打敢拼，不怂", "s": [3, 1, 1]}, {"t": "靠谱，有你在就安心", "s": [0, 3, 1]}, {"t": "手速快，反应惊人", "s": [2, 0, 3]}, {"t": "脑子清楚，很少上头", "s": [0, 2, 3]}]}, {"q": "团战马上开打，你站位通常在？", "o": [{"t": "最前面，先手开团", "s": [3, 2, 1]}, {"t": "队友身边，随时保护输出", "s": [0, 3, 1]}, {"t": "草丛或侧翼，等时机切入", "s": [2, 0, 3]}, {"t": "最后排，安全距离输出", "s": [1, 1, 2]}]}, {"q": "游戏里你最讨厌哪种情况？", "o": [{"t": "打得太怂，明明能打却撤退", "s": [3, 0, 1]}, {"t": "队友各打各的，毫无配合", "s": [0, 3, 0]}, {"t": "操作失误，明明能秀却手抖", "s": [1, 0, 3]}, {"t": "被针对到没法发育", "s": [1, 1, 2]}]}, {"q": "如果只能保留一个技能，你选？", "o": [{"t": "大范围爆发，一波清场", "s": [3, 1, 2]}, {"t": "群体护盾/治疗，保全队", "s": [0, 3, 1]}, {"t": "位移闪现，秀翻全场", "s": [1, 0, 3]}, {"t": "控制技能，定住关键敌人", "s": [1, 3, 2]}]}, {"q": "日常生活中，你做事的风格更像？", "o": [{"t": "想到就做，行动派", "s": [3, 1, 1]}, {"t": "先照顾大家感受，再推进", "s": [0, 3, 0]}, {"t": "喜欢钻研技巧，追求极致", "s": [1, 0, 3]}, {"t": "计划周全，稳扎稳打", "s": [0, 2, 2]}]}, {"q": "组队语音里你最常说的话是？", "o": [{"t": "上上上，我开了！", "s": [3, 2, 1]}, {"t": "别急，等我技能/等队友", "s": [0, 3, 1]}, {"t": "我绕后了，你们正面拖住", "s": [2, 2, 3]}, {"t": "这波打完撤，别贪", "s": [0, 3, 2]}]}, {"q": "你希望自己的英雄称号是？", "o": [{"t": "无畏冲锋的热血剑客", "s": [3, 1, 2]}, {"t": "让人安心的守护者", "s": [0, 3, 1]}, {"t": "来无影去无踪的影子", "s": [2, 0, 3]}, {"t": "运筹帷幄的指挥官", "s": [1, 3, 3]}]}];
+const TYPES=[{"name": "热血剑客型", "c": [95, 45, 60], "desc": "你天生是冲锋型玩家，看到机会就想上，气势先拉满。队伍里有你在，节奏不会冷，逆风也敢找机会反打。你的快乐来自正面交锋和一波打满的痛快感。", "strength": "敢打敢拼、带节奏、感染力强，关键团战不怂", "watch": "容易上头追太深，或开团时队友还没跟上", "tips": ["开团前瞄一眼队友位置和技能，别一个人冲太远", "逆风时先找小机会止损，再想大翻盘", "把热血留给关键团，平时多留一个保命技能"], "quote": "剑已出鞘，退后不是我的选项。"}, {"name": "沉稳守护者型", "c": [30, 95, 40], "desc": "你是队伍的定海神针，不抢风头但谁都离不开。保人、扛伤、守塔、提醒撤退，你做的都是让全队活下去的事。赢得稳，比秀得花更让你满足。", "strength": "可靠、顾全大局、抗压，队友在你身边更有安全感", "watch": "太顾及别人，容易牺牲自己的发育和快乐", "tips": ["守护队友的同时，也给自己留一点资源成长", "该开团时别犹豫，你的先手往往最稳", "偶尔换个输出位置，享受一下收割的快乐"], "quote": "你们放心输出，身后有我。"}, {"name": "灵巧刺客型", "c": [80, 25, 95], "desc": "你追求的是操作感和一击得手的爽快。绕后、蹲草、极限反杀，你享受在刀尖上跳舞。手速和反应是你的武器，单挑和切后排是你的主场。", "strength": "反应快、抓机会能力强、单点突破无解", "watch": "太沉迷单打，容易和团队脱节被集火", "tips": ["切入前先确认敌方控制技能交了没有", "多报自己的位置，让队友能配合你的节奏", "一波没得手就撤，活着才有下一波"], "quote": "你还没看清我，胜负已经定了。"}, {"name": "团队指挥官型", "c": [60, 90, 75], "desc": "你打游戏带脑子也带队。报点、指挥开团撤退、算技能时间，你是语音里的主心骨。你不一定输出最高，但有你的局，赢面明显更大。", "strength": "大局观强、沟通清晰、决策果断", "watch": "指挥太多容易累，队友不听时容易心态波动", "tips": ["指令尽量简短明确，一句话说清打还是撤", "队友失误先稳情绪，复盘留到局后", "偶尔放下指挥，纯享受一局游戏"], "quote": "听我指挥，这波能赢。"}, {"name": "远程智者型", "c": [40, 55, 90], "desc": "你喜欢在安全距离用技巧和判断赢下对局。站位、拉扯、预判技能，你的强项是冷静和精准。你不爱贴身肉搏，但你的输出往往悄悄打满全场。", "strength": "冷静精准、站位意识好、持续输出稳定", "watch": "太求稳时容易错过追击和收割时机", "tips": ["团战前先想好自己的站位和退路", "队友开团时果断跟输出，别等完美时机", "练一手保命操作，被切时更从容"], "quote": "距离之内，皆是我的棋盘。"}, {"name": "佛系治愈型", "c": [20, 80, 30], "desc": "你打游戏图个开心和陪伴，输赢没那么重要。补位、辅助、给队友加血加盾，你是队伍里的气氛润滑剂。和你组队的人，输了也不太会吵架。", "strength": "心态好、包容、愿意补位，组队氛围佳", "watch": "太佛系容易被当成没追求，关键局缺少存在感", "tips": ["选一两个拿手位置，关键时刻能站出来", "想赢的局提前说，大家一起认真打", "你的好心态是稀缺资源，继续保持"], "quote": "赢了一起笑，输了也不散。"}];
+
+let i=0,ans=[];
+const $=id=>document.getElementById(id);
+function show(id){['home','quiz','result'].forEach(x=>$(x).style.display=x===id?'block':'none')}
+function start(){i=0;ans=[];show('quiz');render()}
+function render(){
+ $('prog').style.width=(i/Q.length*100)+'%';
+ $('qnum').textContent='第 '+(i+1)+' / '+Q.length+' 题';
+ $('qtext').textContent=Q[i].q;
+ $('opts').innerHTML=Q[i].o.map((o,j)=>'<button class="opt" onclick="pick('+j+')">'+o.t+'</button>').join('');
+ $('back').style.display=i?'block':'none';
+}
+function pick(j){ans[i]=j;if(i<Q.length-1){i++;render()}else{finish()}}
+function back(){if(i>0){i--;render()}}
+function finish(){
+ let s=[0,0,0],mx=[0,0,0];
+ Q.forEach((q,idx)=>{q.o[ans[idx]].s.forEach((v,k)=>s[k]+=v);
+   [0,1,2].forEach(k=>mx[k]+=Math.max(...q.o.map(o=>o.s[k])))});
+ let d=s.map((v,k)=>Math.round(v/mx[k]*100));
+ let best=null,bd=1e9;
+ TYPES.forEach(t=>{let dist=t.c.reduce((a,c,k)=>a+Math.pow(c-d[k],2),0);if(dist<bd){bd=dist;best=t}});
+ let total=Math.round(d.reduce((a,b)=>a+b,0)/3);
+ $('score').textContent=total;
+ $('typename').textContent=best.name;
+ $('dims').innerHTML=DIMS.map((n,k)=>'<div class="dim"><label><span>'+n+'</span><b>'+d[k]+'</b></label><div class="bar"><i style="width:'+d[k]+'%;background:linear-gradient(90deg,'+C1+','+C2+')"></i></div></div>').join('');
+ $('desc').textContent=best.desc;
+ $('strength').textContent=best.strength;
+ $('watch').textContent=best.watch;
+ $('tips').innerHTML=best.tips.map(t=>'<li>'+t+'</li>').join('');
+ $('quote').textContent=best.quote;
+ window._share='我测了《'+TITLE+'》，结果是【'+best.name+'】，综合指数 '+total+'。'+best.quote;
+ show('result');window.scrollTo(0,0);
+}
+function copyShare(){
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(window._share).then(function(){alert('分享文案已复制')}).catch(function(){alert(window._share)});
+ }else{alert(window._share)}
+}
+
+</script></body></html>

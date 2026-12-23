@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>乙游里谁最喜欢你</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2e2a33;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+.card{background:rgba(255,255,255,.94);border-radius:24px;padding:28px 22px;box-shadow:0 18px 50px rgba(80,70,140,.16)}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
+h1{font-size:30px;line-height:1.25;margin:16px 0 10px}h2{font-size:24px;margin:10px 0}
+.sub{color:#6f6878;line-height:1.7;font-size:15px}
+.meta{display:flex;gap:10px;margin:20px 0}.meta div{flex:1;border-radius:14px;padding:12px;text-align:center;font-size:13px;color:#7c7488}.meta b{display:block;font-size:18px;color:#2e2a33}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer}
+.btn:active{transform:scale(.99)}.ghost{background:#fff;color:#5c5568;box-shadow:none;margin-top:12px;border:1.5px solid #ddd}
+.note{font-size:12px;color:#9a92a6;text-align:center;line-height:1.6;margin-top:16px}
+.bar{height:8px;background:#eeeaf6;border-radius:99px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.qnum{font-size:13px;font-weight:700}.qtext{font-size:21px;font-weight:700;line-height:1.5;margin:12px 0 22px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e6e0f0;border-radius:16px;padding:16px;margin:10px 0;font-size:16px;line-height:1.5;cursor:pointer;color:#2e2a33}
+.opt:hover{border-color:#b7a6e8;background:#faf8ff}
+.dim{margin:14px 0}.dim label{display:flex;justify-content:space-between;font-size:14px;color:#5c5568}
+.score{font-size:52px;font-weight:800;text-align:center;margin:8px 0}
+.type{text-align:center;font-size:26px;font-weight:800}
+.sec{margin-top:20px}.sec h3{font-size:16px;margin:0 0 8px}.sec p,.sec li{color:#5c5568;line-height:1.75;font-size:15px}
+ul{padding-left:20px;margin:6px 0}.quote{background:#f7f4ff;border-radius:14px;padding:14px 16px;line-height:1.7;color:#4c445e}
+
+body{background:linear-gradient(160deg,#fff0f6,#f3e8ff 55%,#e6fcf5)}.badge{background:#ffe0ec;color:#d6336c}.btn{background:linear-gradient(90deg,#d6336c,#845ef7);box-shadow:0 10px 24px rgba(90,80,160,.28)}
+.meta div{background:#fff0f6}.bar i{background:linear-gradient(90deg,#d6336c,#845ef7)}.qnum{color:#d6336c}.score{color:#d6336c}
+.quote{background:#fff0f6}
+</style></head><body><div class="wrap"><div class="card">
+<div id="home">
+<span class="badge">乙游原型 · 趣味自测</span>
+<h1>乙游里谁最喜欢你</h1><p class="sub">温柔学长、清冷少年还是守护骑士？16道题，看看哪种原创男主原型最吃你的偏好。</p>
+<div class="meta"><div><b>16</b>道题</div><div><b>约2分钟</b>完成</div><div><b>6种</b>类型</div></div>
+<button class="btn" onclick="start()">开始测试</button>
+<p class="note">凭第一感觉选最像你的选项，没有对错。<br>本测试为趣味自测，人物均为原创虚构原型，不对应任何真实游戏/动漫角色，也不预测真实感情，结果仅供娱乐参考。</p>
+</div>
+<div id="quiz" style="display:none">
+<div class="bar"><i id="prog" style="width:0%"></i></div>
+<div class="qnum" id="qnum"></div><div class="qtext" id="qtext"></div>
+<div id="opts"></div>
+<button class="btn ghost" id="back" onclick="back()">上一题</button>
+</div>
+<div id="result" style="display:none">
+<span class="badge">你的结果</span>
+<div class="score" id="score"></div>
+<p class="sub" style="text-align:center">心动匹配指数（满分100）</p>
+<div class="type" id="typename"></div>
+<div id="dims"></div>
+<div class="sec"><h3>类型解读</h3><p id="desc"></p></div>
+<div class="sec"><h3>你们相处的甜点</h3><p id="strength"></p></div>
+<div class="sec"><h3>相处时要注意的地方</h3><p id="watch"></p></div>
+<div class="sec"><h3>给你的3条相处小建议</h3><ul id="tips"></ul></div>
+<div class="sec"><div class="quote" id="quote"></div></div>
+<button class="btn" style="margin-top:20px" onclick="copyShare()">复制分享文案</button>
+<button class="btn ghost" onclick="start()">再测一次</button>
+<p class="note">结果页可截图保存。本测试为趣味自测，人物均为原创虚构原型，不对应任何真实游戏/动漫角色，不算命、不预测真实感情走向，结果仅供娱乐参考。</p>
+</div>
+</div></div>
+<script>
+const TITLE="乙游里谁最喜欢你",DIMS=["温柔偏好", "强势偏好", "神秘偏好"],C1="#d6336c",C2="#845ef7";
+const Q=[{"q": "第一次见面，哪种出场最让你心动？", "o": [{"t": "温柔地帮你捡起掉落的东西，笑得干净", "s": [3, 0, 1]}, {"t": "气场很强，一句话就镇住全场", "s": [0, 3, 1]}, {"t": "站在窗边安静看书，侧脸清冷疏离", "s": [1, 0, 3]}, {"t": "老朋友一样自然打招呼，阳光又熟稔", "s": [3, 1, 0]}]}, {"q": "你难过的时候，最希望他怎么做？", "o": [{"t": "什么都不问，陪你坐着，给你倒杯热饮", "s": [3, 0, 1]}, {"t": "直接帮你把问题解决了，不让你操心", "s": [1, 3, 0]}, {"t": "默默发来一句恰到好处的安慰，不打扰", "s": [2, 0, 3]}, {"t": "逗你笑，拉你出去吃好吃的散心", "s": [3, 1, 0]}]}, {"q": "约会地点你更想去？", "o": [{"t": "安静的咖啡馆，慢慢聊天", "s": [3, 0, 2]}, {"t": "他安排好一切，你只管跟着走", "s": [1, 3, 1]}, {"t": "美术馆或旧书店，各自安静又默契", "s": [2, 0, 3]}, {"t": "游乐园或市集，热热闹闹玩一天", "s": [3, 1, 0]}]}, {"q": "他说哪句话最戳你？", "o": [{"t": "“慢慢来，我等你。”", "s": [3, 0, 1]}, {"t": "“这件事交给我，你不用管。”", "s": [0, 3, 1]}, {"t": "“你和别人，不太一样。”", "s": [1, 1, 3]}, {"t": "“走，我带你去个好地方。”", "s": [2, 2, 0]}]}, {"q": "你更吃哪种反差？", "o": [{"t": "对所有人礼貌，只对你格外耐心", "s": [3, 0, 2]}, {"t": "对外强势，对你却会低头哄人", "s": [2, 3, 1]}, {"t": "平时话少，关键时刻却护你到底", "s": [2, 1, 3]}, {"t": "平时嘻嘻哈哈，认真起来超靠谱", "s": [3, 1, 1]}]}, {"q": "吵架冷战时，你希望他？", "o": [{"t": "先来哄你，语气放软好好说", "s": [3, 0, 1]}, {"t": "霸道地把话说开，不许你胡思乱想", "s": [0, 3, 1]}, {"t": "给你空间，但会留一盏灯等你", "s": [2, 0, 3]}, {"t": "装可怜逗你笑，先破冰再谈", "s": [3, 1, 0]}]}, {"q": "他的日常状态哪种最吸引你？", "o": [{"t": "做饭、整理房间，生活气息拉满", "s": [3, 0, 0]}, {"t": "工作时专注果断，决策力强", "s": [0, 3, 1]}, {"t": "独处时安静神秘，让人想靠近了解", "s": [1, 0, 3]}, {"t": "运动、旅行，活力满满停不下来", "s": [2, 1, 0]}]}, {"q": "收到礼物，你最喜欢哪种？", "o": [{"t": "他亲手做的或细心挑的小东西", "s": [3, 0, 1]}, {"t": "贵重又实用，彰显他的心意和实力", "s": [0, 3, 0]}, {"t": "一本绝版书或一张手写卡片，意味深长", "s": [2, 0, 3]}, {"t": "带你去体验一次难忘的活动", "s": [2, 1, 1]}]}, {"q": "你理想中的相处节奏是？", "o": [{"t": "细水长流，稳定又安心", "s": [3, 0, 1]}, {"t": "他主导节奏，你享受被安排的省心", "s": [0, 3, 1]}, {"t": "若即若离，每次见面都有新鲜感", "s": [1, 0, 3]}, {"t": "像最好的朋友，什么都能一起做", "s": [3, 1, 0]}]}, {"q": "他吃醋的样子，你更希望是？", "o": [{"t": "默默不开心，等你发现去哄他", "s": [3, 0, 2]}, {"t": "直接宣示主权，强势又直白", "s": [0, 3, 1]}, {"t": "表面平静，眼神却藏不住在意", "s": [1, 1, 3]}, {"t": "半开玩笑地闹你，其实很在乎", "s": [2, 1, 1]}]}, {"q": "哪种外形气质最对你胃口？", "o": [{"t": "干净温和，笑起来眼睛弯弯", "s": [3, 0, 1]}, {"t": "西装革履，气场两米八", "s": [0, 3, 1]}, {"t": "清瘦挺拔，气质清冷不食人间烟火", "s": [1, 0, 3]}, {"t": "少年感十足，笑容有感染力", "s": [3, 1, 0]}]}, {"q": "遇到危险或麻烦时，你希望他？", "o": [{"t": "第一时间挡在你前面，温柔又坚定", "s": [3, 1, 1]}, {"t": "冷静处理一切，让你完全不用慌", "s": [1, 3, 1]}, {"t": "悄无声息就把事情摆平，深藏不露", "s": [1, 1, 3]}, {"t": "陪你一起面对，边解决边打气", "s": [3, 1, 0]}]}, {"q": "你最受不了哪种类型？", "o": [{"t": "忽冷忽热，让人没安全感", "s": [3, 0, 0]}, {"t": "优柔寡断，什么都要你做主", "s": [0, 3, 0]}, {"t": "太过直白无趣，一眼看透", "s": [0, 0, 3]}, {"t": "沉闷无聊，相处像完成任务", "s": [2, 1, 0]}]}, {"q": "深夜聊天，你最想聊什么？", "o": [{"t": "日常琐事，分享今天的小确幸", "s": [3, 0, 1]}, {"t": "未来规划，他把你写进他的计划里", "s": [1, 3, 1]}, {"t": "人生、梦想，那些不轻易对人说的话", "s": [2, 0, 3]}, {"t": "搞笑视频和八卦，笑到睡不着", "s": [3, 0, 0]}]}, {"q": "他为你做哪件事最加分？", "o": [{"t": "记住你的小习惯，默默照顾到位", "s": [3, 0, 1]}, {"t": "在所有人面前坚定地选择你", "s": [1, 3, 1]}, {"t": "只对你敞开心扉，分享他的秘密", "s": [2, 0, 3]}, {"t": "你随口一提的愿望，他真的带你实现", "s": [3, 1, 1]}]}, {"q": "如果故事有结局，你最想要？", "o": [{"t": "平平淡淡，相守到老", "s": [3, 0, 1]}, {"t": "他为你放下身段，只宠你一人", "s": [2, 3, 1]}, {"t": "历经波折，终于走进他的内心", "s": [2, 0, 3]}, {"t": "从青梅竹马到携手一生，顺理成章", "s": [3, 1, 0]}]}];
+const TYPES=[{"name": "温柔学长型", "c": [95, 25, 40], "desc": "最喜欢你的，是温柔学长型原型。他不抢话、不施压，记得你的小习惯，难过时先陪你坐一会儿。你吃的是被耐心对待、被稳稳接住的感觉，细水长流比轰轰烈烈更打动你。", "strength": "相处舒服、安全感足、沟通顺畅", "watch": "太温和时容易缺少心跳感，需要偶尔制造小惊喜", "tips": ["把你的感受说出来，温柔的人更懂回应", "一起做些有仪式感的小事，给平淡加点甜", "别把他的耐心当理所当然，及时表达感谢"], "quote": "慢慢来，我一直都在。"}, {"name": "霸道总裁型", "c": [35, 95, 45], "desc": "最喜欢你的，是霸道总裁型原型（原创虚构原型）。他强势、果断、说到做到，喜欢把一切安排好，让你省心。你吃的是被坚定选择、被护在身后的感觉，前提是他的强势里有尊重。", "strength": "安全感拉满、决策力强、宠人直接", "watch": "强势过头容易变成控制欲，要留意边界感", "tips": ["享受被安排的同时，保留自己的主见和圈子", "不舒服就直说，真正的强者听得进反馈", "把期待说清楚，别让他靠猜"], "quote": "你只管安心，剩下的交给我。"}, {"name": "清冷少年型", "c": [50, 25, 95], "desc": "最喜欢你的，是清冷少年型原型。他话不多、气质疏离，却只对你露出柔软的一面。你吃的是神秘感和专属感：全世界都走不近他，只有你能走进他的内心。", "strength": "专属感强、精神共鸣深、越相处越有味道", "watch": "他表达少，容易让你猜来猜去没安全感", "tips": ["别逼他说太多，用陪伴代替追问", "有不安就坦诚说，清冷不等于不在乎", "给他独处空间，他会自己走回来"], "quote": "我不善言辞，但你不一样。"}, {"name": "阳光竹马型", "c": [85, 35, 15], "desc": "最喜欢你的，是阳光竹马型原型。他像认识很久的老朋友，笑容有感染力，陪你吃喝玩乐，也陪你熬过低谷。你吃的是轻松自在、像家人一样的亲近感。", "strength": "相处无压力、快乐多、默契十足", "watch": "太像朋友时，容易缺少恋爱的仪式感", "tips": ["偶尔认真约会一次，别总把浪漫省掉", "把欣赏说出口，别只用玩笑带过", "重要时刻让他知道，你需要他认真一点"], "quote": "走，我带你去吃好吃的。"}, {"name": "腹黑狐狸型", "c": [50, 75, 95], "desc": "最喜欢你的，是腹黑狐狸型原型。他聪明、会撩、步步为营，表面漫不经心，其实早就把你放在心上。你吃的是智力交锋和被他套路又甘愿上钩的心跳感。", "strength": "新鲜感足、情商高、相处有来有回", "watch": "他心思深，你容易被牵着走还摸不透他", "tips": ["保持自己的节奏，别全程被他带跑", "关键问题要明确答案，别只听情话", "享受暧昧的同时，看他的实际行动"], "quote": "你以为是你选了我？其实是我先看中的你。"}, {"name": "守护骑士型", "c": [90, 60, 30], "desc": "最喜欢你的，是守护骑士型原型。他忠诚、可靠，危险时挡在你前面，日常里默默照顾到位。你吃的是被坚定守护、永远有人站在你这边的安心感。", "strength": "忠诚可靠、行动力强、给足安全感", "watch": "他太能扛，容易忽略自己的感受和需求", "tips": ["多问一句他的感受，别只接受照顾", "重要决定一起商量，让他也参与进来", "把感谢和心疼说出来，他会记很久"], "quote": "只要你在，我就不会退。"}];
+
+let i=0,ans=[];
+const $=id=>document.getElementById(id);
+function show(id){['home','quiz','result'].forEach(x=>$(x).style.display=x===id?'block':'none')}
+function start(){i=0;ans=[];show('quiz');render()}
+function render(){
+ $('prog').style.width=(i/Q.length*100)+'%';
+ $('qnum').textContent='第 '+(i+1)+' / '+Q.length+' 题';
+ $('qtext').textContent=Q[i].q;
+ $('opts').innerHTML=Q[i].o.map((o,j)=>'<button class="opt" onclick="pick('+j+')">'+o.t+'</button>').join('');
+ $('back').style.display=i?'block':'none';
+}
+function pick(j){ans[i]=j;if(i<Q.length-1){i++;render()}else{finish()}}
+function back(){if(i>0){i--;render()}}
+function finish(){
+ let s=[0,0,0],mx=[0,0,0];
+ Q.forEach((q,idx)=>{q.o[ans[idx]].s.forEach((v,k)=>s[k]+=v);
+   [0,1,2].forEach(k=>mx[k]+=Math.max(...q.o.map(o=>o.s[k])))});
+ let d=s.map((v,k)=>Math.round(v/mx[k]*100));
+ let best=null,bd=1e9;
+ TYPES.forEach(t=>{let dist=t.c.reduce((a,c,k)=>a+Math.pow(c-d[k],2),0);if(dist<bd){bd=dist;best=t}});
+ let total=Math.round(d.reduce((a,b)=>a+b,0)/3);
+ $('score').textContent=total;
+ $('typename').textContent=best.name;
+ $('dims').innerHTML=DIMS.map((n,k)=>'<div class="dim"><label><span>'+n+'</span><b>'+d[k]+'</b></label><div class="bar"><i style="width:'+d[k]+'%;background:linear-gradient(90deg,'+C1+','+C2+')"></i></div></div>').join('');
+ $('desc').textContent=best.desc;
+ $('strength').textContent=best.strength;
+ $('watch').textContent=best.watch;
+ $('tips').innerHTML=best.tips.map(t=>'<li>'+t+'</li>').join('');
+ $('quote').textContent=best.quote;
+ window._share='我测了《'+TITLE+'》，结果是【'+best.name+'】，综合指数 '+total+'。'+best.quote;
+ show('result');window.scrollTo(0,0);
+}
+function copyShare(){
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(window._share).then(function(){alert('分享文案已复制')}).catch(function(){alert(window._share)});
+ }else{alert(window._share)}
+}
+
+</script></body></html>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>你的职业性格</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2e2a33;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+.card{background:rgba(255,255,255,.94);border-radius:24px;padding:28px 22px;box-shadow:0 18px 50px rgba(80,70,140,.16)}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
+h1{font-size:30px;line-height:1.25;margin:16px 0 10px}h2{font-size:24px;margin:10px 0}
+.sub{color:#6f6878;line-height:1.7;font-size:15px}
+.meta{display:flex;gap:10px;margin:20px 0}.meta div{flex:1;border-radius:14px;padding:12px;text-align:center;font-size:13px;color:#7c7488}.meta b{display:block;font-size:18px;color:#2e2a33}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer}
+.btn:active{transform:scale(.99)}.ghost{background:#fff;box-shadow:none;margin-top:12px;border:1.5px solid #ddd}
+.note{font-size:12px;color:#9a92a6;text-align:center;line-height:1.6;margin-top:16px}
+.bar{height:8px;background:#eeeaf6;border-radius:99px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.qnum{font-size:13px;font-weight:700}.qtext{font-size:21px;font-weight:700;line-height:1.5;margin:12px 0 22px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e6e0f0;border-radius:16px;padding:16px;margin:10px 0;font-size:16px;line-height:1.5;cursor:pointer;color:#2e2a33}
+.opt:hover{border-color:#b7a6e8;background:#faf8ff}
+.dim{margin:14px 0}.dim label{display:flex;justify-content:space-between;font-size:14px;color:#5c5568}
+.score{font-size:52px;font-weight:800;text-align:center;margin:8px 0}
+.type{text-align:center;font-size:26px;font-weight:800}
+.sec{margin-top:20px}.sec h3{font-size:16px;margin:0 0 8px}.sec p,.sec li{color:#5c5568;line-height:1.75;font-size:15px}
+ul{padding-left:20px;margin:6px 0}.quote{background:#f7f4ff;border-radius:14px;padding:14px 16px;line-height:1.7;color:#4c445e}
+
+body{background:linear-gradient(160deg,#eefaf3,#eaf2ff 55%,#fff7e8)}.badge{background:#efeaff;color:#2f9e7a}.btn{background:linear-gradient(90deg,#2f9e7a,#3a7bd5);box-shadow:0 10px 24px rgba(120,100,200,.3)}
+.meta div{background:#f7f4ff}.bar i{background:linear-gradient(90deg,#2f9e7a,#3a7bd5)}.qnum{color:#2f9e7a}.score{color:#2f9e7a}
+</style></head><body><div class="wrap"><div class="card">
+<div id="home">
+<span class="badge">职业性格 · 趣味自测</span>
+<h1>你的职业性格</h1><p class="sub">你适合什么样的工作方式？16道题，看清你的职业天赋与适合方向。</p>
+<div class="meta"><div><b>16</b>道题</div><div><b>约2分钟</b>完成</div><div><b>6种</b>类型</div></div>
+<button class="btn" onclick="start()">开始测试</button>
+<p class="note">凭第一感觉选最像你的选项，没有对错。<br>本测试为趣味自测，不构成心理诊断或医疗建议，结果仅供参考。</p>
+</div>
+<div id="quiz" style="display:none">
+<div class="bar"><i id="prog" style="width:0%"></i></div>
+<div class="qnum" id="qnum"></div><div class="qtext" id="qtext"></div>
+<div id="opts"></div>
+<button class="btn ghost" id="back" onclick="back()">上一题</button>
+</div>
+<div id="result" style="display:none">
+<span class="badge">你的结果</span>
+<div class="score" id="score"></div>
+<p class="sub" style="text-align:center">职业能量指数（满分100）</p>
+<div class="type" id="typename"></div>
+<div id="dims"></div>
+<div class="sec"><h3>类型解读</h3><p id="desc"></p></div>
+<div class="sec"><h3>你的优势</h3><p id="strength"></p></div>
+<div class="sec"><h3>容易内耗/卡住的地方</h3><p id="watch"></p></div>
+<div class="sec"><h3>给你的3条建议</h3><ul id="tips"></ul></div>
+<div class="sec"><div class="quote" id="quote"></div></div>
+<button class="btn" style="margin-top:20px" onclick="copyShare()">复制分享文案</button>
+<button class="btn ghost" onclick="start()">再测一次</button>
+<p class="note">结果页可截图保存。本测试为趣味自测，不构成心理诊断或医疗建议；如情绪长期低落影响生活，建议寻求专业帮助。</p>
+</div>
+</div></div>
+<script>
+const TITLE="你的职业性格",DIMS=["创造力", "执行力", "沟通力"],C1="#2f9e7a",C2="#3a7bd5";
+const Q=[{"q": "接到一个新项目，你第一步是？", "o": [{"t": "先想有没有新玩法", "s": [3, 0, 1]}, {"t": "拆任务、排时间表", "s": [0, 3, 0]}, {"t": "找相关人对齐需求", "s": [1, 1, 3]}, {"t": "先查资料搞懂背景", "s": [1, 3, 0]}]}, {"q": "你最享受工作的哪个瞬间？", "o": [{"t": "想出一个好点子时", "s": [3, 0, 0]}, {"t": "清单一项项打勾时", "s": [0, 3, 0]}, {"t": "说服客户/同事时", "s": [0, 1, 3]}, {"t": "解决一个难题时", "s": [2, 3, 0]}]}, {"q": "开会时你通常是？", "o": [{"t": "提新想法的人", "s": [3, 0, 2]}, {"t": "记待办、盯进度的人", "s": [0, 3, 1]}, {"t": "调和分歧的人", "s": [0, 1, 3]}, {"t": "听完再总结的人", "s": [1, 2, 2]}]}, {"q": "你讨厌哪种工作？", "o": [{"t": "重复机械、没变化", "s": [3, 0, 0]}, {"t": "朝令夕改、没章法", "s": [0, 3, 0]}, {"t": "一个人闷头干、没交流", "s": [0, 0, 3]}, {"t": "只谈概念、落不了地", "s": [0, 3, 1]}]}, {"q": "朋友创业想拉你，你想负责？", "o": [{"t": "产品和创意", "s": [3, 0, 1]}, {"t": "运营和落地", "s": [0, 3, 1]}, {"t": "销售和客户", "s": [0, 1, 3]}, {"t": "数据和财务", "s": [1, 3, 0]}]}, {"q": "你的桌面/文件通常？", "o": [{"t": "灵感素材到处都是", "s": [3, 0, 0]}, {"t": "分类整齐、一找就有", "s": [0, 3, 0]}, {"t": "聊天窗口开一排", "s": [0, 1, 3]}, {"t": "看似乱但自己门儿清", "s": [2, 1, 0]}]}, {"q": "被临时加急任务时？", "o": [{"t": "兴奋，挑战来了", "s": [2, 2, 0]}, {"t": "重新排优先级硬扛", "s": [0, 3, 0]}, {"t": "先沟通能不能延期", "s": [0, 1, 3]}, {"t": "想办法走捷径提速", "s": [3, 2, 0]}]}, {"q": "你更想被同事评价为？", "o": [{"t": "有想法", "s": [3, 0, 0]}, {"t": "靠谱", "s": [0, 3, 0]}, {"t": "好沟通", "s": [0, 0, 3]}, {"t": "专业", "s": [1, 3, 0]}]}, {"q": "学习新技能时你喜欢？", "o": [{"t": "自己摸索试错", "s": [3, 1, 0]}, {"t": "按教程一步步来", "s": [0, 3, 0]}, {"t": "找人一起学、互相讲", "s": [1, 0, 3]}, {"t": "先搞懂原理再动手", "s": [2, 2, 0]}]}, {"q": "团队里闹矛盾，你会？", "o": [{"t": "提个新方案绕开争议", "s": [3, 0, 1]}, {"t": "按规则和数据定", "s": [0, 3, 0]}, {"t": "私下聊聊、缓和关系", "s": [0, 0, 3]}, {"t": "先观望，谁对帮谁", "s": [1, 2, 1]}]}, {"q": "你理想的工作状态是？", "o": [{"t": "自由创作、不被管", "s": [3, 0, 0]}, {"t": "目标清晰、稳定推进", "s": [0, 3, 0]}, {"t": "和一群人热火朝天", "s": [0, 1, 3]}, {"t": "专注钻研、越做越精", "s": [2, 3, 0]}]}, {"q": "写方案时你擅长？", "o": [{"t": "标题和创意概念", "s": [3, 0, 1]}, {"t": "排期和预算表", "s": [0, 3, 0]}, {"t": "讲故事打动人", "s": [2, 0, 3]}, {"t": "数据论证逻辑", "s": [1, 3, 0]}]}, {"q": "你对加班的态度？", "o": [{"t": "为好作品可以拼", "s": [3, 1, 0]}, {"t": "效率优先，拒绝无效加班", "s": [0, 3, 0]}, {"t": "大家一起就还行", "s": [0, 1, 3]}, {"t": "看回报，值就加", "s": [1, 3, 0]}]}, {"q": "副业你会选？", "o": [{"t": "做内容/设计接单", "s": [3, 0, 1]}, {"t": "代运营/执行外包", "s": [0, 3, 1]}, {"t": "销售/中介撮合", "s": [0, 1, 3]}, {"t": "咨询/培训分享", "s": [2, 1, 3]}]}, {"q": "老板夸你时多半因为？", "o": [{"t": "点子新", "s": [3, 0, 0]}, {"t": "交付稳", "s": [0, 3, 0]}, {"t": "客户喜欢你", "s": [0, 0, 3]}, {"t": "问题解决得好", "s": [2, 2, 1]}]}, {"q": "五年后你想成为？", "o": [{"t": "有作品的人", "s": [3, 0, 0]}, {"t": "独当一面的骨干", "s": [0, 3, 1]}, {"t": "人脉广的连接者", "s": [0, 1, 3]}, {"t": "某个领域的专家", "s": [2, 3, 0]}]}];
+const TYPES=[{"name": "创意策划型", "c": [95, 45, 60], "desc": "你靠想法吃饭：点子多、审美好、善于把抽象概念变成让人眼前一亮的方案。适合内容、策划、设计、品牌等需要创造力的工作。", "strength": "创意、审美、概念能力", "watch": "想法多落地慢，容易三分钟热度", "tips": ["每个点子配一个最小执行版，先交付再迭代", "找执行力强的搭档互补", "建立灵感库，定期复盘哪些真落地了"], "quote": "想法是我的武器，落地让我更强。"}, {"name": "稳健执行型", "c": [40, 95, 50], "desc": "你是团队的定海神针：靠谱、细致、说到做到。适合运营、项目管理、行政统筹等需要稳定交付的工作，越复杂的流程你越能理顺。", "strength": "执行、细致、抗压", "watch": "容易被琐事淹没，创意表达偏弱", "tips": ["主动争取能展示成果的机会", "学会拒绝不属于你的杂活", "定期学一个新工具提升效率"], "quote": "靠谱，是我最贵的标签。"}, {"name": "沟通连接型", "c": [55, 45, 95], "desc": "你天生会与人打交道：能听懂需求、化解分歧、把资源连接起来。适合销售、商务、媒介、客户成功等以人际为核心的工作。", "strength": "沟通、共情、资源整合", "watch": "容易把关系当成果，忽略数据", "tips": ["每次沟通后留书面结论", "用数据证明你的连接价值", "维护关系也要有边界和节奏"], "quote": "我连接的不是人脉，是机会。"}, {"name": "分析钻研型", "c": [65, 85, 30], "desc": "你喜欢把事情搞透：逻辑强、爱钻研、数据敏感。适合数据分析、技术、研究、财务等需要深度思考的工作，越难的问题你越兴奋。", "strength": "逻辑、专注、专业深度", "watch": "表达偏少，好成果不被看见", "tips": ["把结论讲成故事，别人更容易懂", "主动汇报阶段性进展", "钻研之余留时间看全局"], "quote": "把一件事做透，就是我的竞争力。"}, {"name": "统筹领导型", "c": [70, 85, 80], "desc": "你既能想方向又能带人落地：目标感强、善于分配任务和激励团队。适合组长、主管、创业等需要统筹全局的角色。", "strength": "统筹、决策、带队", "watch": "容易事必躬亲、压力自己扛", "tips": ["学会授权，只抓关键节点", "把经验沉淀成流程和文档", "给团队留试错空间"], "quote": "我不只完成任务，我让团队赢。"}, {"name": "灵活应变型", "c": [80, 60, 75], "desc": "你适应力极强：环境越变你越有办法，学东西快、不怕跨界。适合新业务、创业团队、综合岗等需要多面手的地方。", "strength": "应变、学习速度、跨界", "watch": "容易样样通样样松，缺代表作", "tips": ["选一个方向深耕出代表作", "把经验整理成可复用的方法", "新机会先小步验证再投入"], "quote": "变化对我来说，是机会不是麻烦。"}];
+
+let i=0,ans=[];
+const $=id=>document.getElementById(id);
+function show(id){['home','quiz','result'].forEach(x=>$(x).style.display=x===id?'block':'none')}
+function start(){i=0;ans=[];show('quiz');render()}
+function render(){
+ $('prog').style.width=(i/Q.length*100)+'%';
+ $('qnum').textContent='第 '+(i+1)+' / '+Q.length+' 题';
+ $('qtext').textContent=Q[i].q;
+ $('opts').innerHTML=Q[i].o.map((o,j)=>'<button class="opt" onclick="pick('+j+')">'+o.t+'</button>').join('');
+ $('back').style.display=i?'block':'none';
+}
+function pick(j){ans[i]=j;if(i<Q.length-1){i++;render()}else{finish()}}
+function back(){if(i>0){i--;render()}}
+function finish(){
+ let s=[0,0,0],mx=[0,0,0];
+ Q.forEach((q,idx)=>{q.o[ans[idx]].s.forEach((v,k)=>s[k]+=v);
+   [0,1,2].forEach(k=>mx[k]+=Math.max(...q.o.map(o=>o.s[k])))});
+ let d=s.map((v,k)=>Math.round(v/mx[k]*100));
+ let best=null,bd=1e9;
+ TYPES.forEach(t=>{let dist=t.c.reduce((a,c,k)=>a+Math.pow(c-d[k],2),0);if(dist<bd){bd=dist;best=t}});
+ let total=Math.round(d.reduce((a,b)=>a+b,0)/3);
+ $('score').textContent=total;
+ $('typename').textContent=best.name;
+ $('dims').innerHTML=DIMS.map((n,k)=>'<div class="dim"><label><span>'+n+'</span><b>'+d[k]+'</b></label><div class="bar"><i style="width:'+d[k]+'%;background:linear-gradient(90deg,'+C1+','+C2+')"></i></div></div>').join('');
+ $('desc').textContent=best.desc;
+ $('strength').textContent=best.strength;
+ $('watch').textContent=best.watch;
+ $('tips').innerHTML=best.tips.map(t=>'<li>'+t+'</li>').join('');
+ $('quote').textContent=best.quote;
+ window._share='我测了《'+TITLE+'》，结果是【'+best.name+'】，综合指数 '+total+'。'+best.quote;
+ show('result');window.scrollTo(0,0);
+}
+function copyShare(){navigator.clipboard&&navigator.clipboard.writeText(window._share);alert('分享文案已复制')}
+
+</script></body></html>

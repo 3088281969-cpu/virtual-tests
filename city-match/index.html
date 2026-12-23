@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>人格城市匹配：哪座城市最适合你</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2e2a33;min-height:100vh;background:linear-gradient(160deg,#fff3e0,#e0f2f1 55%,#e3f2fd)}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+.card{background:rgba(255,255,255,.94);border-radius:24px;padding:28px 22px;box-shadow:0 18px 50px rgba(80,70,140,.16)}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;background:#fff3e0;color:#e65100}
+h1{font-size:30px;line-height:1.25;margin:16px 0 10px}
+.sub{color:#6f6878;line-height:1.7;font-size:15px}
+.meta{display:flex;gap:10px;margin:20px 0}.meta div{flex:1;border-radius:14px;padding:12px;text-align:center;font-size:13px;color:#7c7488;background:#fff3e0}.meta b{display:block;font-size:18px;color:#2e2a33}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(90deg,#e65100,#00897b);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.btn:active{transform:scale(.99)}.ghost{background:#fff;box-shadow:none;margin-top:12px;border:1.5px solid #ddd;color:#2e2a33}
+.note{font-size:12px;color:#9a92a6;text-align:center;line-height:1.6;margin-top:16px}
+.bar{height:8px;background:#eeeaf6;border-radius:99px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;border-radius:99px;transition:width .3s;background:linear-gradient(90deg,#e65100,#00897b)}
+.qnum{font-size:13px;font-weight:700;color:#e65100}.qtext{font-size:21px;font-weight:700;line-height:1.5;margin:12px 0 22px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e6e0f0;border-radius:16px;padding:16px;margin:10px 0;font-size:16px;line-height:1.5;cursor:pointer;color:#2e2a33}
+.opt:hover{border-color:#e65100;background:#fff3e0}
+.dim{margin:14px 0}.dim label{display:flex;justify-content:space-between;font-size:14px;color:#5c5568}
+.score{font-size:52px;font-weight:800;text-align:center;margin:8px 0;color:#e65100}
+.type{text-align:center;font-size:26px;font-weight:800}
+.sec{margin-top:20px}.sec h3{font-size:16px;margin:0 0 8px}.sec p,.sec li{color:#5c5568;line-height:1.75;font-size:15px}
+ul{padding-left:20px;margin:6px 0}.quote{background:#fff3e0;border-radius:14px;padding:14px 16px;line-height:1.7;color:#4c445e}
+</style></head><body><div class="wrap"><div class="card">
+<div id="home"><span class="badge">城市匹配 · 趣味自测</span>
+<h1>人格城市匹配：哪座城市最适合你</h1><p class="sub">慢活、拼搏还是文艺？16道题，测测你的气质最配哪座城市——成都的巴适、深圳的速度，还是大理的诗意？</p>
+<div class="meta"><div><b>16</b>道题</div><div><b>约2分钟</b>完成</div><div><b>6种</b>类型</div></div>
+<button class="btn" onclick="start()">开始测试</button>
+<p class="note">凭第一感觉选最像你的选项，没有对错。<br>本测试为趣味自测，城市气质为娱乐化概括，不构成定居、就业或投资建议，结果仅供参考。</p></div>
+<div id="quiz" style="display:none">
+<div class="bar"><i id="prog" style="width:0%"></i></div>
+<div class="qnum" id="qnum"></div><div class="qtext" id="qtext"></div><div id="opts"></div>
+<button class="btn ghost" id="back" onclick="back()">上一题</button></div>
+<div id="result" style="display:none"><span class="badge">你的结果</span>
+<div class="score" id="score"></div><p class="sub" style="text-align:center">城市契合指数（满分100）</p>
+<div class="type" id="typename"></div><div id="dims"></div>
+<div class="sec"><h3>城市气质解读</h3><p id="desc"></p></div>
+<div class="sec"><h3>适合你的生活方式</h3><p id="strength"></p></div>
+<div class="sec"><h3>可能不适应的地方</h3><p id="watch"></p></div>
+<div class="sec"><h3>给你的3条生活建议</h3><ul id="tips"></ul></div>
+<div class="sec"><div class="quote" id="quote"></div></div>
+<button class="btn" style="margin-top:20px" onclick="copyShare()">复制分享文案</button>
+<button class="btn ghost" onclick="start()">再测一次</button>
+<p class="note">结果页可截图保存。本测试为趣味自测，城市气质为娱乐化概括，不构成定居、就业或投资建议，结果仅供参考。</p></div>
+</div></div>
+<script>
+const TITLE="人格城市匹配：哪座城市最适合你",DIMS=["慢活度", "拼搏度", "文艺度"],C1="#e65100",C2="#00897b";
+const Q=[{"q": "周末终于空出来，你最想怎么过？", "o": [{"t": "睡到自然醒，找家小店慢慢吃早午餐", "s": [3, 0, 1]}, {"t": "报个课/赶个项目进度，不想浪费时间", "s": [0, 3, 0]}, {"t": "去看展、逛书店、听一场小型演出", "s": [1, 0, 3]}, {"t": "约朋友citywalk，走到哪算哪", "s": [2, 1, 2]}]}, {"q": "选工作时，你最看重哪一点？", "o": [{"t": "不加班、通勤短，生活有余地", "s": [3, 0, 0]}, {"t": "成长快、机会多、收入天花板高", "s": [0, 3, 0]}, {"t": "氛围好，能接触有趣的人和事", "s": [1, 1, 3]}, {"t": "稳定体面，节奏可控", "s": [2, 2, 1]}]}, {"q": "你理想的住处附近最好有？", "o": [{"t": "菜市场、茶馆、好吃的小馆子", "s": [3, 0, 1]}, {"t": "地铁口、写字楼、24小时便利店", "s": [0, 3, 0]}, {"t": "湖/河/公园，推窗见绿", "s": [2, 0, 3]}, {"t": "商场、咖啡馆、网红打卡点", "s": [1, 2, 2]}]}, {"q": "朋友说“走，今晚嗨一下”，你希望是？", "o": [{"t": "路边摊撸串聊天到半夜", "s": [3, 0, 0]}, {"t": "清吧小酌，聊聊最近的搞钱计划", "s": [0, 3, 1]}, {"t": "Livehouse/话剧，看完还意犹未尽", "s": [1, 0, 3]}, {"t": "夜市逛吃，热热闹闹才有烟火气", "s": [2, 1, 1]}]}, {"q": "面对新机会，你通常？", "o": [{"t": "先想想会不会打乱现在的生活", "s": [3, 0, 1]}, {"t": "先冲了再说，机会不等人", "s": [0, 3, 0]}, {"t": "看它有不有趣、能不能表达自己", "s": [1, 1, 3]}, {"t": "和朋友商量，热闹着一起干", "s": [2, 2, 0]}]}, {"q": "你的手机相册里最多的是？", "o": [{"t": "美食、猫狗、日常随手拍", "s": [3, 0, 1]}, {"t": "工作截图、待办、数据报表", "s": [0, 3, 0]}, {"t": "风景、展览、光影和建筑", "s": [1, 0, 3]}, {"t": "和朋友的合照、聚餐现场", "s": [2, 1, 1]}]}, {"q": "下雨天你会？", "o": [{"t": "窝家里煮茶追剧，巴适得很", "s": [3, 0, 1]}, {"t": "照常出门办事，雨算什么", "s": [0, 3, 0]}, {"t": "撑伞去湖边/老街走走，雨天更美", "s": [2, 0, 3]}, {"t": "约朋友吃火锅，雨天和火锅绝配", "s": [2, 1, 0]}]}, {"q": "你对“成功”的定义更接近？", "o": [{"t": "吃得好、睡得香、心不慌", "s": [3, 0, 0]}, {"t": "赚到钱、站得高、被认可", "s": [0, 3, 0]}, {"t": "做喜欢的事，留下作品", "s": [1, 1, 3]}, {"t": "朋友多、生活热闹、日子有滋味", "s": [2, 1, 1]}]}, {"q": "旅行时你最爱哪种行程？", "o": [{"t": "不做攻略，睡醒再决定去哪吃", "s": [3, 0, 1]}, {"t": "行程排满，打卡效率拉满", "s": [0, 3, 0]}, {"t": "专程去美术馆、古镇、山水间", "s": [2, 0, 3]}, {"t": "跟着本地人吃夜市、逛街巷", "s": [2, 1, 1]}]}, {"q": "同事卷到晚上十点，你的想法？", "o": [{"t": "不行，我得回家过我的小日子", "s": [3, 0, 0]}, {"t": "卷就卷，谁怕谁，结果说话", "s": [0, 3, 0]}, {"t": "工作可以拼，但审美和生活不能丢", "s": [0, 2, 3]}, {"t": "先吃顿好的补充能量再说", "s": [2, 1, 0]}]}, {"q": "选一杯饮品代表你的日常？", "o": [{"t": "盖碗茶/菊花茶，慢慢喝", "s": [3, 0, 1]}, {"t": "冰美式，提神高效", "s": [0, 3, 0]}, {"t": "手冲咖啡/抹茶，讲究风味", "s": [1, 1, 3]}, {"t": "奶茶全糖加珍珠，快乐就好", "s": [2, 1, 0]}]}, {"q": "你最受不了哪种生活状态？", "o": [{"t": "每天被催、被赶，没有喘息", "s": [3, 0, 0]}, {"t": "一眼望到头，没有上升空间", "s": [0, 3, 0]}, {"t": "千篇一律，没有美感和新鲜感", "s": [0, 1, 3]}, {"t": "冷冷清清，街上没人气", "s": [2, 1, 0]}]}, {"q": "如果有一笔闲钱，你先想？", "o": [{"t": "改善吃住，让日子更舒服", "s": [3, 0, 0]}, {"t": "投资自己/创业，钱生钱", "s": [0, 3, 0]}, {"t": "买相机、乐器或去远方旅行", "s": [1, 0, 3]}, {"t": "请朋友大吃一顿，快乐共享", "s": [2, 1, 1]}]}, {"q": "你理想的傍晚是？", "o": [{"t": "在院子/阳台乘凉，听听虫鸣", "s": [3, 0, 2]}, {"t": "刚结束一天战斗，复盘明天计划", "s": [0, 3, 0]}, {"t": "沿着湖边骑行，看晚霞落下", "s": [2, 0, 3]}, {"t": "夜市刚开摊，边逛边吃", "s": [2, 1, 0]}]}, {"q": "别人形容你最多的是？", "o": [{"t": "佛系、会享受、不着急", "s": [3, 0, 1]}, {"t": "拼、有野心、执行力强", "s": [0, 3, 0]}, {"t": "有品位、浪漫、想法多", "s": [1, 0, 3]}, {"t": "热情、好相处、朋友多", "s": [2, 1, 1]}]}, {"q": "五年后你希望自己？", "o": [{"t": "有一方小天地，日子安稳自在", "s": [3, 0, 1]}, {"t": "在行业里站稳，收入翻一番", "s": [0, 3, 0]}, {"t": "活成自己喜欢的样子，有作品有故事", "s": [1, 1, 3]}, {"t": "身边热热闹闹，吃喝玩乐不缺席", "s": [2, 1, 1]}]}];
+const TYPES=[{"name": "成都 · 巴适慢活型", "c": [92, 10, 30], "desc": "你的生活哲学是：日子是用来过的，不是用来赶的。好吃的、好玩的、舒服的节奏，比虚名更重要。你像成都的茶馆和火锅——松弛、热乎、让人想坐下来慢慢聊。适合你的城市气质，是允许人慢下来、把生活过出滋味的地方。", "strength": "会享受、懂生活、情绪稳定、朋友缘好", "watch": "容易安于舒适，机会来了也懒得抢；拖延时需要外部推一把", "tips": ["给自己定一个小目标，慢活不等于躺平", "保留一两个固定爱好，把松弛过成质感", "重要机会先答应下来，细节慢慢磨"], "quote": "人生苦短，先把今天过巴适。"}, {"name": "杭州 · 江南文艺型", "c": [52, 32, 72], "desc": "你既要效率，也要美感；既想把事情做好，也不想丢了生活。你像杭州的湖光山色配互联网节奏——表面温润，内里有劲。你适合有自然、有文化、也有机会的城市，在拼和美之间找到平衡。", "strength": "审美在线、平衡感强、温和而有主见", "watch": "容易纠结：既想冲又怕累，想太多迟迟不动", "tips": ["把大目标拆成小步，边走边调整", "每周留半天给自然和爱好，这是你的充电方式", "做决定设个截止时间，别让纠结耗掉机会"], "quote": "心有山水，脚下有路。"}, {"name": "深圳 · 热血拼搏型", "c": [10, 90, 15], "desc": "你信奉机会是抢出来的，时间花在刀刃上。你像深圳的速度——年轻、直接、结果导向，不怕从零开始。适合你的城市气质，是规则清晰、机会密集、努力能被看见的地方。", "strength": "执行力强、目标清晰、抗压、敢闯", "watch": "容易只剩工作，忽略身体和关系；停下来会焦虑", "tips": ["把休息也排进日程，长期主义更赚钱", "留一两个不谈工作的朋友和爱好", "定期复盘：拼的方向对不对，比拼得快更重要"], "quote": "敢闯的人，先看到海。"}, {"name": "大理 · 诗意栖居型", "c": [72, 10, 68], "desc": "你向往的是风、花、雪、月和不被打扰的日子。比起升职加薪，你更在意内心是否安宁、生活是否有诗意。你像大理的苍山洱海——辽阔、治愈、自带慢镜头。适合你的，是能让你呼吸、创作、做自己的地方。", "strength": "感受力强、热爱自然、精神世界丰富", "watch": "容易逃避现实压力，收入和规划容易被忽略", "tips": ["诗意也要有地基：先稳住一份收入来源", "把感受变成作品或内容，分享出去", "给自己设现实锚点，定期处理账单和计划"], "quote": "面朝大海，也要把日子过稳。"}, {"name": "上海 · 精致进取型", "c": [22, 62, 58], "desc": "你要体面，也要实力；讲品位，也讲效率。你像上海的梧桐街道和写字楼——精致、专业、见过世面。你适合资源丰富、审美在线、竞争也激烈的城市，在规则里玩出自己的格调。", "strength": "专业、精致、视野开阔、社交分寸感好", "watch": "容易被比较裹挟，活在别人的评价里；消费升级停不下来", "tips": ["分清“想要”和“为了显得想要”", "把钱花在体验和能力上，少为面子买单", "保留不精致的放松时刻，真实最解压"], "quote": "精致是态度，进取是底气。"}, {"name": "长沙 · 烟火热闹型", "c": [74, 50, 8], "desc": "你的人生信条是：热闹、好吃、开心最重要。你像长沙的夜市和茶颜——烟火气十足、朋友成群、快乐直接。适合你的城市气质，是生活成本友好、夜生活丰富、人情味浓的地方。", "strength": "热情、接地气、快乐感染力强、朋友多", "watch": "容易沉迷吃喝玩乐，存钱和长期规划偏弱", "tips": ["快乐预算单独留，别让奶茶火锅吃掉存款", "把人脉变成机会，热闹里也能谈正事", "每周留一晚独处，给热闹降降温"], "quote": "烟火人间，快乐当先。"}];
+let i=0,ans=[];
+const $=id=>document.getElementById(id);
+function show(id){['home','quiz','result'].forEach(x=>$(x).style.display=x===id?'block':'none')}
+function start(){i=0;ans=[];show('quiz');render()}
+function render(){$('prog').style.width=(i/Q.length*100)+'%';$('qnum').textContent='第 '+(i+1)+' / '+Q.length+' 题';$('qtext').textContent=Q[i].q;$('opts').innerHTML=Q[i].o.map((o,j)=>'<button class="opt" onclick="pick('+j+')">'+o.t+'</button>').join('');$('back').style.display=i?'block':'none';}
+function pick(j){ans[i]=j;if(i<Q.length-1){i++;render()}else{finish()}}
+function back(){if(i>0){i--;render()}}
+function finish(){
+ let s=[0,0,0],mx=[0,0,0],mn=[0,0,0];
+ Q.forEach((q,idx)=>{q.o[ans[idx]].s.forEach((v,k)=>s[k]+=v);[0,1,2].forEach(k=>{mx[k]+=Math.max(...q.o.map(o=>o.s[k]));mn[k]+=Math.min(...q.o.map(o=>o.s[k]))});});
+ let d=s.map((v,k)=>Math.round((v-mn[k])/(mx[k]-mn[k])*100));
+ let best=null,bd=1e9;
+ TYPES.forEach(t=>{let dist=t.c.reduce((a,c,k)=>a+Math.pow(c-d[k],2),0);if(dist<bd){bd=dist;best=t}});
+ let total=Math.round(d.reduce((a,b)=>a+b,0)/3);
+ $('score').textContent=total;$('typename').textContent=best.name;
+ $('dims').innerHTML=DIMS.map((n,k)=>'<div class="dim"><label><span>'+n+'</span><b>'+d[k]+'</b></label><div class="bar"><i style="width:'+d[k]+'%;background:linear-gradient(90deg,'+C1+','+C2+')"></i></div></div>').join('');
+ $('desc').textContent=best.desc;$('strength').textContent=best.strength;$('watch').textContent=best.watch;
+ $('tips').innerHTML=best.tips.map(t=>'<li>'+t+'</li>').join('');$('quote').textContent=best.quote;
+ window._share='我测了《'+TITLE+'》，结果是【'+best.name+'】，综合指数 '+total+'。'+best.quote;
+ show('result');window.scrollTo(0,0);
+}
+function copyShare(){if(navigator.clipboard){navigator.clipboard.writeText(window._share)}alert('分享文案已复制')}
+</script></body></html>

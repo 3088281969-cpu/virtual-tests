@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>搞钱人格</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2e2a33;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+.card{background:rgba(255,255,255,.94);border-radius:24px;padding:28px 22px;box-shadow:0 18px 50px rgba(80,70,140,.16)}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
+h1{font-size:30px;line-height:1.25;margin:16px 0 10px}h2{font-size:24px;margin:10px 0}
+.sub{color:#6f6878;line-height:1.7;font-size:15px}
+.meta{display:flex;gap:10px;margin:20px 0}.meta div{flex:1;border-radius:14px;padding:12px;text-align:center;font-size:13px;color:#7c7488}.meta b{display:block;font-size:18px;color:#2e2a33}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer}
+.btn:active{transform:scale(.99)}.ghost{background:#fff;box-shadow:none;margin-top:12px;border:1.5px solid #ddd;color:#2e2a33}
+.note{font-size:12px;color:#9a92a6;text-align:center;line-height:1.6;margin-top:16px}
+.bar{height:8px;background:#eeeaf6;border-radius:99px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.qnum{font-size:13px;font-weight:700}.qtext{font-size:21px;font-weight:700;line-height:1.5;margin:12px 0 22px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e6e0f0;border-radius:16px;padding:16px;margin:10px 0;font-size:16px;line-height:1.5;cursor:pointer;color:#2e2a33}
+.opt:hover{border-color:#d97a2b;background:#faf8ff}
+.dim{margin:14px 0}.dim label{display:flex;justify-content:space-between;font-size:14px;color:#5c5568}
+.score{font-size:52px;font-weight:800;text-align:center;margin:8px 0}
+.type{text-align:center;font-size:26px;font-weight:800}
+.sec{margin-top:20px}.sec h3{font-size:16px;margin:0 0 8px}.sec p,.sec li{color:#5c5568;line-height:1.75;font-size:15px}
+ul{padding-left:20px;margin:6px 0}.quote{background:#f7f4ff;border-radius:14px;padding:14px 16px;line-height:1.7;color:#4c445e}
+body{background:linear-gradient(160deg,#fff4e0,#ffe9e0 55%,#eef7e6)}.badge{background:#fdeeda;color:#d97a2b}.btn{background:linear-gradient(90deg,#d97a2b,#c94f4f);box-shadow:0 10px 24px rgba(90,90,140,.28)}
+.meta div{background:#f7f4ff}.bar i{background:linear-gradient(90deg,#d97a2b,#c94f4f)}.qnum{color:#d97a2b}.score{color:#d97a2b}
+</style></head><body><div class="wrap"><div class="card">
+<div id="home">
+<span class="badge">搞钱人格 · 趣味自测</span>
+<h1>搞钱人格</h1><p class="sub">你是野心行动派，还是稳扎稳打型？16道题，看看你的野心度、执行力和风险偏好。</p>
+<div class="meta"><div><b>16</b>道题</div><div><b>约2分钟</b>完成</div><div><b>6种</b>类型</div></div>
+<button class="btn" onclick="start()">开始测试</button>
+<p class="note">凭第一感觉选最像你的选项，没有对错。<br>本测试为趣味自测，不承诺赚钱，不构成理财、投资或职业建议，结果仅供参考。</p>
+</div>
+<div id="quiz" style="display:none">
+<div class="bar"><i id="prog" style="width:0%"></i></div>
+<div class="qnum" id="qnum"></div><div class="qtext" id="qtext"></div>
+<div id="opts"></div>
+<button class="btn ghost" id="back" onclick="back()">上一题</button>
+</div>
+<div id="result" style="display:none">
+<span class="badge">你的结果</span>
+<div class="score" id="score"></div>
+<p class="sub" style="text-align:center">搞钱人格指数（满分100）</p>
+<div class="type" id="typename"></div>
+<div id="dims"></div>
+<div class="sec"><h3>类型解读</h3><p id="desc"></p></div>
+<div class="sec"><h3>你的优势</h3><p id="strength"></p></div>
+<div class="sec"><h3>容易卡住的地方</h3><p id="watch"></p></div>
+<div class="sec"><h3>给你的3条建议</h3><ul id="tips"></ul></div>
+<div class="sec"><div class="quote" id="quote"></div></div>
+<button class="btn" style="margin-top:20px" onclick="copyShare()">复制分享文案</button>
+<button class="btn ghost" onclick="start()">再测一次</button>
+<p class="note">结果页可截图保存。本测试为趣味自测，不承诺赚钱，不构成理财、投资或职业建议；涉及金钱决策请独立判断、谨慎核实。</p>
+</div>
+</div></div>
+<script>
+const TITLE="搞钱人格",DIMS=["野心度", "执行力", "风险偏好"],C1="#d97a2b",C2="#c94f4f";
+const Q=[{"q": "看到一个感兴趣的副业/新机会，你通常？", "o": [{"t": "先小成本试起来再说", "s": [3, 3, 2]}, {"t": "查资料、算成本，再决定", "s": [2, 2, 0]}, {"t": "收藏起来，以后再看", "s": [2, 0, 1]}, {"t": "跟我没关系，过好现在就行", "s": [0, 1, 0]}]}, {"q": "你对收入的期待更像哪种？", "o": [{"t": "想明显上一个台阶", "s": [3, 2, 2]}, {"t": "稳步增长，心里踏实", "s": [2, 2, 0]}, {"t": "够花就行，不想太累", "s": [0, 1, 0]}, {"t": "先存够安全垫再谈其他", "s": [1, 2, 0]}]}, {"q": "学一项新技能时，你的风格是？", "o": [{"t": "定目标，每天推进", "s": [2, 3, 1]}, {"t": "先看它能不能变现/用上", "s": [3, 2, 1]}, {"t": "兴趣驱动，三分钟热度", "s": [1, 0, 1]}, {"t": "学得慢，但坚持学完", "s": [1, 3, 0]}]}, {"q": "朋友拉你一起做个小项目，你会？", "o": [{"t": "聊清楚分工就干", "s": [3, 3, 2]}, {"t": "先看投入和最坏结果", "s": [2, 2, 0]}, {"t": "心动，但迟迟不表态", "s": [2, 0, 1]}, {"t": "婉拒，不想掺和", "s": [0, 1, 0]}]}, {"q": "工资/收入到账后，你先做什么？", "o": [{"t": "留一部分投入自己或新尝试", "s": [3, 2, 2]}, {"t": "按计划存一部分", "s": [1, 3, 0]}, {"t": "先犒劳自己再说", "s": [1, 0, 2]}, {"t": "算清固定开支，心里有数", "s": [1, 2, 0]}]}, {"q": "面对一个不确定的机会，你更在意？", "o": [{"t": "上限有多高，值不值得搏", "s": [3, 2, 3]}, {"t": "下限能不能承受", "s": [1, 2, 0]}, {"t": "有没有人已经做成过", "s": [2, 1, 1]}, {"t": "会不会影响现在的生活", "s": [0, 1, 0]}]}, {"q": "你的待办清单通常是？", "o": [{"t": "排好优先级，逐个清掉", "s": [2, 3, 1]}, {"t": "只记最重要的两三件", "s": [2, 2, 0]}, {"t": "记了很多，做的不多", "s": [2, 0, 1]}, {"t": "不记清单，靠习惯运转", "s": [0, 2, 0]}]}, {"q": "谈薪资/报价时，你的状态？", "o": [{"t": "敢开口，准备好理由", "s": [3, 2, 2]}, {"t": "会谈，但留有余地", "s": [2, 2, 1]}, {"t": "不好意思，差不多就行", "s": [0, 1, 0]}, {"t": "先提升价值，再谈价格", "s": [2, 3, 0]}]}, {"q": "一件事做了两周没什么反馈，你会？", "o": [{"t": "调整方法，继续推进", "s": [3, 3, 1]}, {"t": "复盘数据，决定去留", "s": [2, 3, 0]}, {"t": "热情下降，先放一放", "s": [1, 0, 1]}, {"t": "本来就是试试，停了也行", "s": [0, 1, 1]}]}, {"q": "你更认同哪种赚钱节奏？", "o": [{"t": "抓住窗口期，快速放大", "s": [3, 3, 3]}, {"t": "细水长流，复利积累", "s": [2, 3, 0]}, {"t": "多线尝试，总有一条成", "s": [3, 2, 2]}, {"t": "一份稳定收入最安心", "s": [0, 2, 0]}]}, {"q": "买一件大额物品前，你会？", "o": [{"t": "看它能不能帮我创造价值", "s": [3, 2, 1]}, {"t": "比价、等活动、算预算", "s": [1, 2, 0]}, {"t": "喜欢就买，快乐优先", "s": [1, 0, 2]}, {"t": "能不买就不买", "s": [0, 2, 0]}]}, {"q": "空闲时间你更愿意用来？", "o": [{"t": "研究新机会、学新东西", "s": [3, 2, 2]}, {"t": "把手头的事做得更精", "s": [2, 3, 0]}, {"t": "刷刷看看，灵感很多", "s": [2, 0, 1]}, {"t": "休息放松，恢复状态", "s": [0, 1, 0]}]}, {"q": "有人分享一个“高收益”项目，你的第一反应？", "o": [{"t": "先了解规则和风险再判断", "s": [2, 2, 1]}, {"t": "收益越高越要警惕，先核实", "s": [1, 2, 0]}, {"t": "怕错过，想赶紧上车", "s": [3, 1, 3]}, {"t": "不碰自己不懂的东西", "s": [0, 2, 0]}]}, {"q": "你给自己定目标的方式是？", "o": [{"t": "定大目标，倒推每月动作", "s": [3, 3, 1]}, {"t": "定可达成的阶段目标", "s": [2, 3, 0]}, {"t": "心里有数，不写下来", "s": [1, 1, 1]}, {"t": "不太定目标，顺其自然", "s": [0, 1, 0]}]}, {"q": "工作中遇到能露脸/担重任的机会，你？", "o": [{"t": "主动争取，这是跳板", "s": [3, 3, 2]}, {"t": "评估把握后接下", "s": [2, 2, 1]}, {"t": "怕搞砸，想推给别人", "s": [1, 0, 0]}, {"t": "做好本职就够了", "s": [0, 2, 0]}]}, {"q": "如果只能选一种状态，你更想要？", "o": [{"t": "忙碌但收入在涨", "s": [3, 3, 2]}, {"t": "稳定且生活有掌控感", "s": [1, 2, 0]}, {"t": "自由探索，不被绑住", "s": [2, 1, 3]}, {"t": "轻松自在，够用就好", "s": [0, 1, 0]}]}];
+const TYPES=[{"name": "野心行动派", "c": [90, 85, 60], "desc": "你目标感强、说干就干，不满足于现状，愿意为更大的可能付出行动。你的优势是把想法变成进展的速度，身边人常被你的劲头带动。", "strength": "行动力、目标感、敢争取", "watch": "容易贪多求快，忽略休息和风险底线", "tips": ["同时推进的事不超过三件，聚焦才有复利", "给每个尝试设止损线和复盘点", "把成果沉淀成可复用的经验或作品"], "quote": "想到了，就去做到。"}, {"name": "稳扎稳打型", "c": [55, 85, 25], "desc": "你不追风口、不赌运气，靠持续执行和积累一步步往前。你的节奏可能不快，但胜在稳定可靠，时间越久优势越明显。", "strength": "执行力、耐心、抗波动", "watch": "容易错过窗口期，或低估自己的价值", "tips": ["每季度给自己一次主动争取的机会", "把稳定产出展示出来，让别人看见", "留一小部分精力尝试新方向"], "quote": "慢慢来，比较快。"}, {"name": "机会嗅觉型", "c": [85, 55, 90], "desc": "你对新机会敏感，敢尝试、敢下注，享受探索未知的刺激。你的上限常常很高，但波动也大，关键是把嗅觉变成筛选能力。", "strength": "敏锐、敢试、适应变化快", "watch": "容易冲动投入，或多线分散精力", "tips": ["下注前先写清最坏结果能不能承受", "不懂的领域先小额验证再放大", "给兴奋设24小时冷静期"], "quote": "机会来了，我先闻到。"}, {"name": "想法收藏家型", "c": [75, 30, 50], "desc": "你的脑子里装满了好点子，收藏夹里全是机会，但真正落地的偏少。不是你没野心，而是启动成本对你偏高——把第一步变小，你会完全不一样。", "strength": "创意多、信息量大、眼光不错", "watch": "想多做少，容易在比较中焦虑", "tips": ["每周只选一个想法，做最小版本", "用“先做30分钟”代替完美计划", "把收藏夹定期清理，留下能动的"], "quote": "点子很多，差一个开始。"}, {"name": "谨慎谋划型", "c": [60, 70, 15], "desc": "你做事前习惯算清楚：成本、风险、退路。你的谨慎帮你避开很多坑，谋定而后动是你的风格。适当提高行动速度，你的谋划会更有价值。", "strength": "理性、风控意识强、不易踩坑", "watch": "过度谨慎错过时机，或分析代替行动", "tips": ["给决策设截止日期，到点就执行", "用小成本试验代替反复推演", "区分“真风险”和“不舒服”"], "quote": "算清楚，再出手。"}, {"name": "小富即安型", "c": [25, 55, 20], "desc": "你对“更多”没有强烈执念，更看重生活本身的舒适和掌控感。够用就好不是躺平，是你清楚自己要什么。把现有生活经营好，就是你的答案。", "strength": "心态稳、知足、生活品质高", "watch": "容易在变化来临时准备不足", "tips": ["保留一份应急储备，心里更踏实", "每年学一个小技能，给未来留选项", "把满意的生活状态记录下来，少被比较带偏"], "quote": "够用就好，自在最贵。"}];
+let i=0,ans=[];
+const $=id=>document.getElementById(id);
+function show(id){['home','quiz','result'].forEach(x=>$(x).style.display=x===id?'block':'none')}
+function start(){i=0;ans=[];show('quiz');render()}
+function render(){
+ $('prog').style.width=(i/Q.length*100)+'%';
+ $('qnum').textContent='第 '+(i+1)+' / '+Q.length+' 题';
+ $('qtext').textContent=Q[i].q;
+ $('opts').innerHTML=Q[i].o.map((o,j)=>'<button class="opt" onclick="pick('+j+')">'+o.t+'</button>').join('');
+ $('back').style.display=i?'block':'none';
+}
+function pick(j){ans[i]=j;if(i<Q.length-1){i++;render()}else{finish()}}
+function back(){if(i>0){i--;render()}}
+function finish(){
+ let s=[0,0,0],mx=[0,0,0];
+ Q.forEach((q,idx)=>{q.o[ans[idx]].s.forEach((v,k)=>s[k]+=v);
+   [0,1,2].forEach(k=>mx[k]+=Math.max(...q.o.map(o=>o.s[k])))});
+ let d=s.map((v,k)=>Math.round(v/mx[k]*100));
+ let best=null,bd=1e9;
+ TYPES.forEach(t=>{let dist=t.c.reduce((a,c,k)=>a+Math.pow(c-d[k],2),0);if(dist<bd){bd=dist;best=t}});
+ let total=Math.round(d.reduce((a,b)=>a+b,0)/3);
+ $('score').textContent=total;
+ $('typename').textContent=best.name;
+ $('dims').innerHTML=DIMS.map((n,k)=>'<div class="dim"><label><span>'+n+'</span><b>'+d[k]+'</b></label><div class="bar"><i style="width:'+d[k]+'%;background:linear-gradient(90deg,'+C1+','+C2+')"></i></div></div>').join('');
+ $('desc').textContent=best.desc;
+ $('strength').textContent=best.strength;
+ $('watch').textContent=best.watch;
+ $('tips').innerHTML=best.tips.map(t=>'<li>'+t+'</li>').join('');
+ $('quote').textContent=best.quote;
+ window._share='我测了《'+TITLE+'》，结果是【'+best.name+'】，搞钱人格指数 '+total+'。'+best.quote;
+ show('result');window.scrollTo(0,0);
+}
+function copyShare(){if(navigator.clipboard){navigator.clipboard.writeText(window._share)}alert('分享文案已复制')}
+</script></body></html>

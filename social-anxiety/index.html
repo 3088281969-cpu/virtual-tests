@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>社恐指数</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2e2a33;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+.card{background:rgba(255,255,255,.94);border-radius:24px;padding:28px 22px;box-shadow:0 18px 50px rgba(80,70,140,.16)}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
+h1{font-size:30px;line-height:1.25;margin:16px 0 10px}h2{font-size:24px;margin:10px 0}
+.sub{color:#6f6878;line-height:1.7;font-size:15px}
+.meta{display:flex;gap:10px;margin:20px 0}.meta div{flex:1;border-radius:14px;padding:12px;text-align:center;font-size:13px;color:#7c7488}.meta b{display:block;font-size:18px;color:#2e2a33}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer}
+.btn:active{transform:scale(.99)}.ghost{background:#fff;box-shadow:none;margin-top:12px;border:1.5px solid #ddd;color:#2e2a33}
+.note{font-size:12px;color:#9a92a6;text-align:center;line-height:1.6;margin-top:16px}
+.bar{height:8px;background:#eeeaf6;border-radius:99px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.qnum{font-size:13px;font-weight:700}.qtext{font-size:21px;font-weight:700;line-height:1.5;margin:12px 0 22px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e6e0f0;border-radius:16px;padding:16px;margin:10px 0;font-size:16px;line-height:1.5;cursor:pointer;color:#2e2a33}
+.opt:hover{border-color:#4a7fd4;background:#faf8ff}
+.dim{margin:14px 0}.dim label{display:flex;justify-content:space-between;font-size:14px;color:#5c5568}
+.score{font-size:52px;font-weight:800;text-align:center;margin:8px 0}
+.type{text-align:center;font-size:26px;font-weight:800}
+.sec{margin-top:20px}.sec h3{font-size:16px;margin:0 0 8px}.sec p,.sec li{color:#5c5568;line-height:1.75;font-size:15px}
+ul{padding-left:20px;margin:6px 0}.quote{background:#f7f4ff;border-radius:14px;padding:14px 16px;line-height:1.7;color:#4c445e}
+body{background:linear-gradient(160deg,#eaf2ff,#e6f7f2 55%,#fff3e8)}.badge{background:#e3edff;color:#4a7fd4}.btn{background:linear-gradient(90deg,#4a7fd4,#5fb8a6);box-shadow:0 10px 24px rgba(90,90,140,.28)}
+.meta div{background:#f7f4ff}.bar i{background:linear-gradient(90deg,#4a7fd4,#5fb8a6)}.qnum{color:#4a7fd4}.score{color:#4a7fd4}
+</style></head><body><div class="wrap"><div class="card">
+<div id="home">
+<span class="badge">社恐指数 · 趣味自测</span>
+<h1>社恐指数</h1><p class="sub">熟人面前话痨，生人面前静音？16道题，测测你的怕生度、表达欲和恢复力。</p>
+<div class="meta"><div><b>16</b>道题</div><div><b>约2分钟</b>完成</div><div><b>6种</b>类型</div></div>
+<button class="btn" onclick="start()">开始测试</button>
+<p class="note">凭第一感觉选最像你的选项，没有对错。<br>本测试为趣味自测，不构成心理诊断或医疗建议，结果仅供参考。</p>
+</div>
+<div id="quiz" style="display:none">
+<div class="bar"><i id="prog" style="width:0%"></i></div>
+<div class="qnum" id="qnum"></div><div class="qtext" id="qtext"></div>
+<div id="opts"></div>
+<button class="btn ghost" id="back" onclick="back()">上一题</button>
+</div>
+<div id="result" style="display:none">
+<span class="badge">你的结果</span>
+<div class="score" id="score"></div>
+<p class="sub" style="text-align:center">社恐指数（满分100）</p>
+<div class="type" id="typename"></div>
+<div id="dims"></div>
+<div class="sec"><h3>类型解读</h3><p id="desc"></p></div>
+<div class="sec"><h3>你的优势</h3><p id="strength"></p></div>
+<div class="sec"><h3>容易卡住的地方</h3><p id="watch"></p></div>
+<div class="sec"><h3>给你的3条建议</h3><ul id="tips"></ul></div>
+<div class="sec"><div class="quote" id="quote"></div></div>
+<button class="btn" style="margin-top:20px" onclick="copyShare()">复制分享文案</button>
+<button class="btn ghost" onclick="start()">再测一次</button>
+<p class="note">结果页可截图保存。本测试为趣味自测，不构成心理诊断或医疗建议；如社交焦虑长期影响生活，建议寻求专业帮助。</p>
+</div>
+</div></div>
+<script>
+const TITLE="社恐指数",DIMS=["怕生度", "表达欲", "恢复力"],C1="#4a7fd4",C2="#5fb8a6";
+const Q=[{"q": "电梯里遇到不太熟的同事，你通常？", "o": [{"t": "主动打招呼，顺便聊两句", "s": [0, 3, 2]}, {"t": "点头微笑，等对方先开口", "s": [2, 1, 2]}, {"t": "盯着楼层数字，假装看手机", "s": [3, 0, 1]}, {"t": "能等下一趟就等下一趟", "s": [3, 0, 0]}]}, {"q": "需要打电话订位/咨询时，你会？", "o": [{"t": "直接拨，边说边想", "s": [0, 3, 2]}, {"t": "先在心里过一遍要说什么", "s": [2, 2, 1]}, {"t": "能线上解决绝不打电话", "s": [3, 0, 1]}, {"t": "拖到最后，实在不行才打", "s": [3, 0, 0]}]}, {"q": "聚会你迟到了，推门进去那一刻？", "o": [{"t": "大方打招呼，迅速融入", "s": [0, 3, 3]}, {"t": "笑着解释两句，找熟人坐", "s": [1, 2, 2]}, {"t": "低调溜到角落，希望没人注意", "s": [3, 0, 1]}, {"t": "在门口深呼吸半天才敢进", "s": [3, 0, 0]}]}, {"q": "开会/课堂上突然被点名发言，你？", "o": [{"t": "想到什么说什么，不怯场", "s": [0, 3, 2]}, {"t": "有点紧张，但能说完", "s": [1, 2, 2]}, {"t": "脑子一片空白，声音发抖", "s": [3, 1, 0]}, {"t": "事后反复回想自己说错的话", "s": [3, 0, 0]}]}, {"q": "朋友聚会带了你不认识的人，你会？", "o": [{"t": "主动认识，多一个朋友", "s": [0, 3, 2]}, {"t": "礼貌聊几句，主要和熟人玩", "s": [1, 2, 2]}, {"t": "话明显变少，默默听", "s": [3, 0, 1]}, {"t": "找借口提前离场", "s": [3, 0, 0]}]}, {"q": "在熟人面前，你的话量是？", "o": [{"t": "话痨本痨，停不下来", "s": [1, 3, 2]}, {"t": "看心情，聊得来就多说", "s": [1, 2, 2]}, {"t": "听多说少，偶尔插一句", "s": [2, 1, 1]}, {"t": "熟人面前也安静", "s": [3, 0, 1]}]}, {"q": "微信收到语音消息，你的第一反应？", "o": [{"t": "直接听，语音回过去", "s": [0, 3, 2]}, {"t": "听可以，回还是打字", "s": [1, 1, 2]}, {"t": "先转文字，不想听声音", "s": [2, 0, 1]}, {"t": "攒着晚点一起处理", "s": [2, 0, 0]}]}, {"q": "公司团建/班级活动，你的参与方式？", "o": [{"t": "积极参加，玩得最嗨", "s": [0, 3, 3]}, {"t": "参加但不抢风头", "s": [1, 2, 2]}, {"t": "能躲就躲，负责后勤也行", "s": [3, 0, 1]}, {"t": "提前想好请假理由", "s": [3, 0, 0]}]}, {"q": "点单时说错了菜名，你会？", "o": [{"t": "笑着纠正，小事一桩", "s": [0, 2, 3]}, {"t": "有点尴尬，赶紧改口", "s": [1, 2, 2]}, {"t": "脸一下红了，恨不得消失", "s": [3, 0, 0]}, {"t": "干脆将错就错，不改了", "s": [2, 0, 1]}]}, {"q": "陌生人向你问路，你通常？", "o": [{"t": "热情指路，还怕他没听懂", "s": [0, 3, 2]}, {"t": "简单指个方向", "s": [1, 2, 2]}, {"t": "紧张到说不清，指个大概", "s": [3, 1, 0]}, {"t": "假装没听见走开", "s": [3, 0, 0]}]}, {"q": "发朋友圈/动态之前，你会？", "o": [{"t": "想发就发，不纠结", "s": [0, 3, 2]}, {"t": "编辑一下就发", "s": [1, 2, 2]}, {"t": "反复看措辞，怕被评价", "s": [3, 1, 0]}, {"t": "基本不发，只看别人", "s": [3, 0, 1]}]}, {"q": "需要向不太熟的人借东西/求帮忙时？", "o": [{"t": "直接开口，被拒也没事", "s": [0, 3, 3]}, {"t": "犹豫一下，还是开口", "s": [1, 2, 2]}, {"t": "宁愿自己想办法也不开口", "s": [3, 0, 1]}, {"t": "开口前排练很多遍", "s": [3, 1, 0]}]}, {"q": "楼道里迎面遇到邻居，你会？", "o": [{"t": "主动打招呼聊两句", "s": [0, 3, 2]}, {"t": "点头笑一下", "s": [1, 1, 2]}, {"t": "低头加速走过", "s": [3, 0, 1]}, {"t": "提前绕路避开", "s": [3, 0, 0]}]}, {"q": "一场热闹聚会结束后，你的状态？", "o": [{"t": "意犹未尽，还想续摊", "s": [0, 3, 3]}, {"t": "有点累，休息一晚就好", "s": [1, 1, 3]}, {"t": "精疲力竭，需要独处回血", "s": [2, 0, 1]}, {"t": "好几天都不想再社交", "s": [3, 0, 0]}]}, {"q": "被夸奖或被当众介绍时，你？", "o": [{"t": "大方回应，还能接梗", "s": [0, 3, 2]}, {"t": "有点不好意思，笑着道谢", "s": [1, 2, 2]}, {"t": "浑身不自在，想赶紧结束", "s": [3, 0, 1]}, {"t": "事后还在想当时表现如何", "s": [3, 0, 0]}]}, {"q": "你理想中的社交节奏是？", "o": [{"t": "天天有人玩才热闹", "s": [0, 3, 3]}, {"t": "一周一两次，刚刚好", "s": [1, 2, 2]}, {"t": "偶尔小聚，大多独处", "s": [2, 1, 2]}, {"t": "能线上就别线下", "s": [3, 0, 1]}]}];
+const TYPES=[{"name": "自在随缘型", "c": [20, 80, 85], "desc": "你在人群里基本不怯场，认识新朋友对你不算负担，社交之后恢复也快。你的松弛感很容易让别人放松，是那种“跟你待着不累”的人。", "strength": "亲和力、适应快、社交续航长", "watch": "容易忽略安静朋友的感受，或把日程排太满", "tips": ["约人时给慢热的朋友留个台阶，不必强行热场", "热闹之余也给自己留独处时间", "把你的松弛分享给紧张的人，一句“没事”很有用"], "quote": "人来人往，我自自在。"}, {"name": "熟人话痨 · 生人静音型", "c": [75, 70, 55], "desc": "你在熟人面前话多又放得开，一到生人场合就自动静音。这不是双面，是你的信任需要时间建立——熟了之后，你比谁都真诚热闹。", "strength": "对朋友真诚、熟了之后感染力强", "watch": "新环境容易被误会高冷，错过认识人的机会", "tips": ["新场合先锁定一个好聊的人，慢慢展开", "提前准备一句自我介绍，减少开口压力", "告诉新朋友“我慢热”，误会少一半"], "quote": "不是不爱说话，是还没熟。"}, {"name": "慢热升温型", "c": [60, 45, 80], "desc": "你进入状态需要一点时间，但一旦适应，表达和状态都会稳步上升，恢复力也不错。你不抢开场，却常常是越相处越让人舒服的那种人。", "strength": "稳定、耐相处、后劲足", "watch": "开场阶段容易被忽略，或自己先打退堂鼓", "tips": ["给自己设定“待满30分钟再决定去留”", "用提问代替找话题，压力小很多", "固定参加一两个小圈子，熟人感来得快"], "quote": "慢慢来，我的温度刚刚好。"}, {"name": "角落观察员型", "c": [90, 25, 50], "desc": "你更喜欢在角落观察，而不是站在中心。你看人很准、听得多说得少，内心戏其实很丰富。安静是你的舒适区，不是缺点。", "strength": "观察力强、沉稳、不抢风头", "watch": "容易被当成没兴趣，重要场合存在感太低", "tips": ["准备一两句万能接话，关键时刻不慌", "用文字表达也算表达，不必硬聊", "选小而熟的聚会，质量胜过数量"], "quote": "我在角落，但我都看得见。"}, {"name": "表面淡定 · 内心排练型", "c": [80, 55, 25], "desc": "你表面看起来还算淡定，内心却在反复排练：这句话怎么说、刚才那句是不是说错了。社交对你消耗不小，事后复盘更是耗电大户。", "strength": "体贴周到、在意他人感受、准备充分", "watch": "过度复盘、自我消耗，恢复周期长", "tips": ["告诉自己：别人没那么在意你的小失误", "社交后安排独处回血，别连轴转", "把复盘时间限时10分钟，想完就翻篇"], "quote": "表面云淡风轻，内心彩排三遍。"}, {"name": "社交电量小电池型", "c": [70, 30, 20], "desc": "你的社交电量来得慢、掉得快，一场聚会能累好几天。你不是讨厌人，只是需要大量独处充电。学会管理电量，你的社交质量反而会更高。", "strength": "专注、内心丰富、朋友贵精不贵多", "watch": "容易因疲惫爽约，或把自己完全封闭", "tips": ["提前说清你的节奏，朋友会理解", "聚会控制时长，电量低就体面离场", "保留一两个低消耗的固定联系"], "quote": "电量有限，只留给重要的人。"}];
+let i=0,ans=[];
+const $=id=>document.getElementById(id);
+function show(id){['home','quiz','result'].forEach(x=>$(x).style.display=x===id?'block':'none')}
+function start(){i=0;ans=[];show('quiz');render()}
+function render(){
+ $('prog').style.width=(i/Q.length*100)+'%';
+ $('qnum').textContent='第 '+(i+1)+' / '+Q.length+' 题';
+ $('qtext').textContent=Q[i].q;
+ $('opts').innerHTML=Q[i].o.map((o,j)=>'<button class="opt" onclick="pick('+j+')">'+o.t+'</button>').join('');
+ $('back').style.display=i?'block':'none';
+}
+function pick(j){ans[i]=j;if(i<Q.length-1){i++;render()}else{finish()}}
+function back(){if(i>0){i--;render()}}
+function finish(){
+ let s=[0,0,0],mx=[0,0,0];
+ Q.forEach((q,idx)=>{q.o[ans[idx]].s.forEach((v,k)=>s[k]+=v);
+   [0,1,2].forEach(k=>mx[k]+=Math.max(...q.o.map(o=>o.s[k])))});
+ let d=s.map((v,k)=>Math.round(v/mx[k]*100));
+ let best=null,bd=1e9;
+ TYPES.forEach(t=>{let dist=t.c.reduce((a,c,k)=>a+Math.pow(c-d[k],2),0);if(dist<bd){bd=dist;best=t}});
+ let total=Math.round(d[0]*0.5+(100-d[1])*0.3+(100-d[2])*0.2);
+ $('score').textContent=total;
+ $('typename').textContent=best.name;
+ $('dims').innerHTML=DIMS.map((n,k)=>'<div class="dim"><label><span>'+n+'</span><b>'+d[k]+'</b></label><div class="bar"><i style="width:'+d[k]+'%;background:linear-gradient(90deg,'+C1+','+C2+')"></i></div></div>').join('');
+ $('desc').textContent=best.desc;
+ $('strength').textContent=best.strength;
+ $('watch').textContent=best.watch;
+ $('tips').innerHTML=best.tips.map(t=>'<li>'+t+'</li>').join('');
+ $('quote').textContent=best.quote;
+ window._share='我测了《'+TITLE+'》，结果是【'+best.name+'】，社恐指数 '+total+'。'+best.quote;
+ show('result');window.scrollTo(0,0);
+}
+function copyShare(){if(navigator.clipboard){navigator.clipboard.writeText(window._share)}alert('分享文案已复制')}
+</script></body></html>

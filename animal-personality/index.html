@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>你是哪种小动物</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2e2a33;min-height:100vh;background:linear-gradient(160deg,#fff8e1,#fce4ec 55%,#e8f5e9)}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+.card{background:rgba(255,255,255,.94);border-radius:24px;padding:28px 22px;box-shadow:0 18px 50px rgba(80,70,140,.16)}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;background:#fff3e0;color:#ef6c00}
+h1{font-size:30px;line-height:1.25;margin:16px 0 10px}
+.sub{color:#6f6878;line-height:1.7;font-size:15px}
+.meta{display:flex;gap:10px;margin:20px 0}.meta div{flex:1;border-radius:14px;padding:12px;text-align:center;font-size:13px;color:#7c7488;background:#fff3e0}.meta b{display:block;font-size:18px;color:#2e2a33}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer;background:linear-gradient(90deg,#ef6c00,#ec407a);box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.btn:active{transform:scale(.99)}.ghost{background:#fff;box-shadow:none;margin-top:12px;border:1.5px solid #ddd;color:#2e2a33}
+.note{font-size:12px;color:#9a92a6;text-align:center;line-height:1.6;margin-top:16px}
+.bar{height:8px;background:#eeeaf6;border-radius:99px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;border-radius:99px;transition:width .3s;background:linear-gradient(90deg,#ef6c00,#ec407a)}
+.qnum{font-size:13px;font-weight:700;color:#ef6c00}.qtext{font-size:21px;font-weight:700;line-height:1.5;margin:12px 0 22px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e6e0f0;border-radius:16px;padding:16px;margin:10px 0;font-size:16px;line-height:1.5;cursor:pointer;color:#2e2a33}
+.opt:hover{border-color:#ef6c00;background:#fff3e0}
+.dim{margin:14px 0}.dim label{display:flex;justify-content:space-between;font-size:14px;color:#5c5568}
+.score{font-size:52px;font-weight:800;text-align:center;margin:8px 0;color:#ef6c00}
+.type{text-align:center;font-size:26px;font-weight:800}
+.sec{margin-top:20px}.sec h3{font-size:16px;margin:0 0 8px}.sec p,.sec li{color:#5c5568;line-height:1.75;font-size:15px}
+ul{padding-left:20px;margin:6px 0}.quote{background:#fff3e0;border-radius:14px;padding:14px 16px;line-height:1.7;color:#4c445e}
+</style></head><body><div class="wrap"><div class="card">
+<div id="home"><span class="badge">小动物人格 · 趣味自测</span>
+<h1>你是哪种小动物</h1><p class="sub">亲人、独立还是活泼？16道题，测测你像哪种小动物——暖乎橘猫、热情金毛，还是冷静猫头鹰？</p>
+<div class="meta"><div><b>16</b>道题</div><div><b>约2分钟</b>完成</div><div><b>6种</b>类型</div></div>
+<button class="btn" onclick="start()">开始测试</button>
+<p class="note">凭第一感觉选最像你的选项，没有对错。<br>本测试为趣味自测，不构成心理诊断或医疗建议，结果仅供参考。</p></div>
+<div id="quiz" style="display:none">
+<div class="bar"><i id="prog" style="width:0%"></i></div>
+<div class="qnum" id="qnum"></div><div class="qtext" id="qtext"></div><div id="opts"></div>
+<button class="btn ghost" id="back" onclick="back()">上一题</button></div>
+<div id="result" style="display:none"><span class="badge">你的结果</span>
+<div class="score" id="score"></div><p class="sub" style="text-align:center">萌力指数（满分100）</p>
+<div class="type" id="typename"></div><div id="dims"></div>
+<div class="sec"><h3>小动物解读</h3><p id="desc"></p></div>
+<div class="sec"><h3>你的可爱之处</h3><p id="strength"></p></div>
+<div class="sec"><h3>容易炸毛/卡住的地方</h3><p id="watch"></p></div>
+<div class="sec"><h3>给你的3条自处建议</h3><ul id="tips"></ul></div>
+<div class="sec"><div class="quote" id="quote"></div></div>
+<button class="btn" style="margin-top:20px" onclick="copyShare()">复制分享文案</button>
+<button class="btn ghost" onclick="start()">再测一次</button>
+<p class="note">结果页可截图保存。本测试为趣味自测，不构成心理诊断或医疗建议，结果仅供参考。</p></div>
+</div></div>
+<script>
+const TITLE="你是哪种小动物",DIMS=["亲人度", "独立度", "活泼度"],C1="#ef6c00",C2="#ec407a";
+const Q=[{"q": "朋友来家里玩，你通常？", "o": [{"t": "凑过去贴贴，恨不得挂在人身上", "s": [3, 0, 2]}, {"t": "打个招呼，继续做自己的事", "s": [1, 3, 0]}, {"t": "上蹿下跳，表演欲拉满", "s": [2, 0, 3]}, {"t": "先观察，熟了才慢慢靠近", "s": [1, 2, 1]}]}, {"q": "周末没人约你，你会？", "o": [{"t": "主动喊朋友出来，不想一个人待着", "s": [3, 0, 2]}, {"t": "正合我意，独处充电", "s": [0, 3, 0]}, {"t": "自己找乐子，逛街运动安排满", "s": [1, 1, 3]}, {"t": "窝着刷剧吃零食，岁月静好", "s": [2, 2, 0]}]}, {"q": "被夸“你好可爱”时你？", "o": [{"t": "开心到冒泡，再贴贴一下", "s": [3, 0, 2]}, {"t": "表面淡定，心里记住了", "s": [1, 3, 0]}, {"t": "立刻摆个pose，再来一张", "s": [2, 0, 3]}, {"t": "有点害羞，躲到一边", "s": [1, 2, 0]}]}, {"q": "遇到好吃的，你的第一反应？", "o": [{"t": "分享给身边人，一起吃才香", "s": [3, 0, 1]}, {"t": "默默收藏，下次自己来", "s": [0, 3, 1]}, {"t": "拍照发圈，快乐要广播", "s": [2, 0, 3]}, {"t": "慢慢品，幸福感拉满", "s": [2, 2, 0]}]}, {"q": "你的作息更像？", "o": [{"t": "跟着朋友的节奏走，热闹就醒", "s": [3, 0, 2]}, {"t": "夜猫子型，晚上最清醒", "s": [0, 3, 1]}, {"t": "精力旺盛，早上就蹦跶", "s": [1, 0, 3]}, {"t": "能睡则睡，午觉不能少", "s": [2, 2, 0]}]}, {"q": "和朋友闹别扭了，你会？", "o": [{"t": "主动贴过去和好，受不了冷战", "s": [3, 0, 1]}, {"t": "先冷静几天，想清楚再说", "s": [0, 3, 0]}, {"t": "用玩笑和美食化解尴尬", "s": [2, 0, 3]}, {"t": "默默等对方先开口", "s": [1, 2, 0]}]}, {"q": "新到一个环境，你？", "o": [{"t": "迅速和大家打成一片", "s": [3, 0, 2]}, {"t": "先找个角落观察地形", "s": [0, 3, 0]}, {"t": "到处探索，新鲜感拉满", "s": [1, 1, 3]}, {"t": "找个舒服的位置先安顿下来", "s": [2, 2, 0]}]}, {"q": "你最怕哪种状态？", "o": [{"t": "被冷落、没人理", "s": [3, 0, 1]}, {"t": "被管太多、没自由", "s": [0, 3, 0]}, {"t": "无聊、没事干", "s": [1, 0, 3]}, {"t": "被吵到、没法休息", "s": [1, 3, 0]}]}, {"q": "朋友难过时，你的安慰方式？", "o": [{"t": "抱抱贴贴，陪在身边", "s": [3, 0, 1]}, {"t": "安静陪着，递纸巾不说话", "s": [2, 2, 0]}, {"t": "逗他笑，带他出去玩", "s": [2, 0, 3]}, {"t": "帮他分析，给实在建议", "s": [1, 3, 0]}]}, {"q": "你的桌面/房间风格？", "o": [{"t": "到处是朋友送的小东西", "s": [3, 0, 1]}, {"t": "极简，有自己的小领地", "s": [0, 3, 0]}, {"t": "色彩缤纷，玩具摆件一堆", "s": [1, 0, 3]}, {"t": "软乎乎的，抱枕毯子不能少", "s": [2, 2, 0]}]}, {"q": "被安排任务时你更像？", "o": [{"t": "和大家一起干，团队作战", "s": [3, 0, 2]}, {"t": "一个人默默干完，别打扰我", "s": [0, 3, 0]}, {"t": "边干边玩，效率靠兴奋", "s": [1, 0, 3]}, {"t": "不紧不慢，按自己的节奏来", "s": [1, 2, 1]}]}, {"q": "你表达喜欢的方式是？", "o": [{"t": "黏人、贴贴、天天联系", "s": [3, 0, 2]}, {"t": "默默对你好，不常说出口", "s": [1, 3, 0]}, {"t": "带你吃喝玩乐，快乐共享", "s": [2, 0, 3]}, {"t": "记住你的喜好，细节照顾", "s": [3, 1, 0]}]}, {"q": "压力大时你会？", "o": [{"t": "找朋友倾诉求抱抱", "s": [3, 0, 1]}, {"t": "一个人躲起来消化", "s": [0, 3, 0]}, {"t": "运动/逛街，把能量释放掉", "s": [1, 0, 3]}, {"t": "大吃一顿再睡一觉", "s": [2, 2, 0]}]}, {"q": "选一个词形容你的能量？", "o": [{"t": "暖乎乎，像小太阳", "s": [3, 0, 2]}, {"t": "冷静，像月亮", "s": [0, 3, 0]}, {"t": "噼里啪啦，像小烟花", "s": [1, 0, 3]}, {"t": "软绵绵，像云朵", "s": [2, 2, 0]}]}, {"q": "朋友聚会散场后你？", "o": [{"t": "意犹未尽，还想续摊", "s": [3, 0, 3]}, {"t": "终于能回家安静了", "s": [0, 3, 0]}, {"t": "已经在约下一次了", "s": [2, 0, 3]}, {"t": "回家窝着回味今天的快乐", "s": [2, 2, 0]}]}, {"q": "如果能选一种超能力？", "o": [{"t": "读懂所有人的心情", "s": [3, 0, 1]}, {"t": "隐身/瞬移，自由自在", "s": [0, 3, 1]}, {"t": "无限精力，永远不累", "s": [1, 0, 3]}, {"t": "随时随地秒睡", "s": [1, 2, 0]}]}];
+const TYPES=[{"name": "橘猫 · 暖乎吃货型", "c": [78, 30, 32], "desc": "你像一只橘猫：亲人、爱吃、好rua，幸福感来得很简单——一顿好吃的、一个舒服的角落、身边有喜欢的人。你不爱争抢，但谁对你好你都记得，黏起人来软乎乎的。", "strength": "亲和力强、治愈、好相处、幸福感强", "watch": "容易贪图安逸，运动和自律偏弱；对人太好容易被占便宜", "tips": ["吃好也要动一动，橘猫也要保持身材", "对人好之前先看看对方值不值得", "给自己定小目标，安逸里也要有进步"], "quote": "吃饱睡好，就是我的幸福哲学。"}, {"name": "金毛 · 热情小太阳型", "c": [76, 8, 82], "desc": "你像金毛一样热情忠诚、精力旺盛，见谁都摇尾巴。朋友难过你第一个冲过去，快乐也要分享给所有人。有你在的地方，气氛就不会冷场。", "strength": "热情、忠诚、感染力强、行动力足", "watch": "太在意别人感受，容易委屈自己；精力透支后情绪低落", "tips": ["照顾别人之前，先照顾好自己", "学会说“不”，热情也要有边界", "累了就休息，小太阳也需要充电"], "quote": "我的快乐，就是让大家都快乐。"}, {"name": "垂耳兔 · 软萌敏感型", "c": [52, 58, 12], "desc": "你像垂耳兔：软萌、安静、敏感，喜欢安全的小角落和温柔的对待。你不爱吵闹，但对喜欢的人会慢慢敞开心扉，细节里全是体贴。", "strength": "温柔、细腻、体贴、让人想保护", "watch": "容易受惊和内耗，不敢表达需求", "tips": ["需求说出来，别等别人猜", "给自己建安全感：固定的小习惯和空间", "勇敢一点点，你的温柔值得被看见"], "quote": "温柔不是软弱，是我的铠甲。"}, {"name": "柴犬 · 独立活泼型", "c": [28, 58, 62], "desc": "你像柴犬：有主见、有点倔，玩起来疯，独处时也自在。你不黏人，但认定的朋友和事会一直坚持，笑容治愈，骨子里很独立。", "strength": "独立、有主见、活泼、忠诚认准就不变", "watch": "太倔容易和人硬碰硬；不爱示弱，累了也不说", "tips": ["倔之前先想想值不值得", "示弱不丢人，朋友是用来依靠的", "把坚持用在对的方向上"], "quote": "我有自己的节奏，也爱热闹人间。"}, {"name": "猫头鹰 · 冷静观察型", "c": [12, 92, 14], "desc": "你像猫头鹰：夜晚清醒、观察敏锐，不爱凑热闹但什么都看在眼里。你需要大量独处思考，朋友不多但都很深，智慧是你的魅力。", "strength": "冷静、洞察力强、独立思考、靠谱", "watch": "显得有距离感，错过热闹和机会；作息容易颠倒", "tips": ["偶尔走进人群，观察也要有样本", "把想法说出来，别人才能懂你", "调整作息，白天的世界也很精彩"], "quote": "安静的眼睛，看得最远。"}, {"name": "羊驼 · 佛系慢活型", "c": [42, 36, 68], "desc": "你像羊驼：佛系、呆萌、自带喜感，不争不抢但很有自己的想法。你节奏慢，却总能把日子过得有趣，偶尔冒出一句金句让人笑喷。", "strength": "佛系、幽默、心态好、不内耗", "watch": "容易拖延，重要事总想“再等等”；被低估实力", "tips": ["重要事设提醒，佛系也要守时", "把幽默变成优势，表达出来", "该出手时出手，羊驼也有脾气"], "quote": "慢慢来，反正我自带快乐。"}];
+let i=0,ans=[];
+const $=id=>document.getElementById(id);
+function show(id){['home','quiz','result'].forEach(x=>$(x).style.display=x===id?'block':'none')}
+function start(){i=0;ans=[];show('quiz');render()}
+function render(){$('prog').style.width=(i/Q.length*100)+'%';$('qnum').textContent='第 '+(i+1)+' / '+Q.length+' 题';$('qtext').textContent=Q[i].q;$('opts').innerHTML=Q[i].o.map((o,j)=>'<button class="opt" onclick="pick('+j+')">'+o.t+'</button>').join('');$('back').style.display=i?'block':'none';}
+function pick(j){ans[i]=j;if(i<Q.length-1){i++;render()}else{finish()}}
+function back(){if(i>0){i--;render()}}
+function finish(){
+ let s=[0,0,0],mx=[0,0,0],mn=[0,0,0];
+ Q.forEach((q,idx)=>{q.o[ans[idx]].s.forEach((v,k)=>s[k]+=v);[0,1,2].forEach(k=>{mx[k]+=Math.max(...q.o.map(o=>o.s[k]));mn[k]+=Math.min(...q.o.map(o=>o.s[k]))});});
+ let d=s.map((v,k)=>Math.round((v-mn[k])/(mx[k]-mn[k])*100));
+ let best=null,bd=1e9;
+ TYPES.forEach(t=>{let dist=t.c.reduce((a,c,k)=>a+Math.pow(c-d[k],2),0);if(dist<bd){bd=dist;best=t}});
+ let total=Math.round(d.reduce((a,b)=>a+b,0)/3);
+ $('score').textContent=total;$('typename').textContent=best.name;
+ $('dims').innerHTML=DIMS.map((n,k)=>'<div class="dim"><label><span>'+n+'</span><b>'+d[k]+'</b></label><div class="bar"><i style="width:'+d[k]+'%;background:linear-gradient(90deg,'+C1+','+C2+')"></i></div></div>').join('');
+ $('desc').textContent=best.desc;$('strength').textContent=best.strength;$('watch').textContent=best.watch;
+ $('tips').innerHTML=best.tips.map(t=>'<li>'+t+'</li>').join('');$('quote').textContent=best.quote;
+ window._share='我测了《'+TITLE+'》，结果是【'+best.name+'】，综合指数 '+total+'。'+best.quote;
+ show('result');window.scrollTo(0,0);
+}
+function copyShare(){if(navigator.clipboard){navigator.clipboard.writeText(window._share)}alert('分享文案已复制')}
+</script></body></html>

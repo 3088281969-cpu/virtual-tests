@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>恋爱脑指数</title><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#2e2a33;min-height:100vh}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 48px}
+.card{background:rgba(255,255,255,.94);border-radius:24px;padding:28px 22px;box-shadow:0 18px 50px rgba(80,70,140,.16)}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
+h1{font-size:30px;line-height:1.25;margin:16px 0 10px}
+.sub{color:#6f6878;line-height:1.7;font-size:15px}
+.meta{display:flex;gap:10px;margin:20px 0}.meta div{flex:1;border-radius:14px;padding:12px;text-align:center;font-size:13px;color:#7c7488}.meta b{display:block;font-size:18px;color:#2e2a33}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;color:#fff;cursor:pointer}
+.btn:active{transform:scale(.99)}.ghost{background:#fff;box-shadow:none;margin-top:12px;border:1.5px solid #ddd;color:#2e2a33}
+.note{font-size:12px;color:#9a92a6;text-align:center;line-height:1.6;margin-top:16px}
+.bar{height:8px;background:#eeeaf6;border-radius:99px;overflow:hidden;margin:14px 0 6px}.bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+.qnum{font-size:13px;font-weight:700}.qtext{font-size:21px;font-weight:700;line-height:1.5;margin:12px 0 22px}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid #e6e0f0;border-radius:16px;padding:16px;margin:10px 0;font-size:16px;line-height:1.5;cursor:pointer;color:#2e2a33}
+.opt:hover{border-color:#b7a6e8;background:#faf8ff}
+.dim{margin:14px 0}.dim label{display:flex;justify-content:space-between;font-size:14px;color:#5c5568}
+.score{font-size:52px;font-weight:800;text-align:center;margin:8px 0}
+.type{text-align:center;font-size:26px;font-weight:800}
+.sec{margin-top:20px}.sec h3{font-size:16px;margin:0 0 8px}.sec p,.sec li{color:#5c5568;line-height:1.75;font-size:15px}
+ul{padding-left:20px;margin:6px 0}.quote{background:#f7f4ff;border-radius:14px;padding:14px 16px;line-height:1.7;color:#4c445e}
+
+body{background:linear-gradient(160deg,#ffeef5,#fff3e6 55%,#f2efff)}.badge{background:#ffe8f0;color:#e85d8a}.btn{background:linear-gradient(90deg,#e85d8a,#f2a65a)}
+.meta div{background:#ffe8f0}.bar i{background:linear-gradient(90deg,#e85d8a,#f2a65a)}.qnum{color:#e85d8a}.score{color:#e85d8a}
+</style></head><body><div class="wrap"><div class="card">
+<div id="home"><span class="badge">恋爱状态 · 趣味自测</span>
+<h1>恋爱脑指数</h1><p class="sub">一谈恋爱就上头？16道题测测你的恋爱脑指数：上头度、付出度、清醒度，看看你是哪一级。</p>
+<div class="meta"><div><b>16</b>道题</div><div><b>约2分钟</b>完成</div><div><b>6种</b>类型</div></div>
+<button class="btn" onclick="start()">开始测试</button>
+<p class="note">凭第一感觉选最像你的选项，没有对错。<br>本测试为趣味自测，不构成心理诊断、情感预测或关系建议，结果仅供参考；重要感情决定请结合现实情况理性判断。</p></div>
+<div id="quiz" style="display:none"><div class="bar"><i id="prog" style="width:0%"></i></div>
+<div class="qnum" id="qnum"></div><div class="qtext" id="qtext"></div><div id="opts"></div>
+<button class="btn ghost" id="back" onclick="back()">上一题</button></div>
+<div id="result" style="display:none"><span class="badge">你的结果</span>
+<div class="score" id="score"></div><p class="sub" style="text-align:center">恋爱脑指数（满分100）</p>
+<div class="type" id="typename"></div><div id="dims"></div>
+<div class="sec"><h3>类型解读</h3><p id="desc"></p></div>
+<div class="sec"><h3>你的优势</h3><p id="strength"></p></div>
+<div class="sec"><h3>容易卡住的地方</h3><p id="watch"></p></div>
+<div class="sec"><h3>给你的3条建议</h3><ul id="tips"></ul></div>
+<div class="sec"><div class="quote" id="quote"></div></div>
+<button class="btn" style="margin-top:20px" onclick="copyShare()">复制分享文案</button>
+<button class="btn ghost" onclick="start()">再测一次</button>
+<p class="note">结果页可截图保存。本测试为趣味自测，不构成心理诊断、情感预测或关系建议，结果仅供参考；重要感情决定请结合现实情况理性判断。</p></div>
+</div></div>
+<script>
+const TITLE="恋爱脑指数",DIMS=["上头度", "付出度", "清醒度"],C1="#e85d8a",C2="#f2a65a";
+const Q=[{"q": "刚认识一个有好感的人，你会？", "o": [{"t": "忍不住频繁看手机等回复", "s": [3, 1, 0]}, {"t": "主动找话题，想多了解一点", "s": [2, 2, 1]}, {"t": "保持节奏，慢慢观察", "s": [0, 0, 3]}, {"t": "表面淡定，心里已经演了三集", "s": [2, 0, 1]}]}, {"q": "对方回消息变慢了，你的第一反应？", "o": [{"t": "反复看聊天记录，猜哪里说错了", "s": [3, 0, 0]}, {"t": "有点失落，但先忙自己的事", "s": [1, 0, 2]}, {"t": "直接问一句：最近忙吗？", "s": [2, 1, 2]}, {"t": "无所谓，我也有自己的节奏", "s": [0, 0, 3]}]}, {"q": "约会时你更愿意？", "o": [{"t": "提前想好穿搭和话题，精心准备", "s": [2, 3, 1]}, {"t": "对方喜欢什么就安排什么", "s": [2, 3, 0]}, {"t": "选自己也喜欢的地方，一起享受", "s": [1, 1, 3]}, {"t": "随缘逛逛，舒服最重要", "s": [1, 0, 2]}]}, {"q": "对方随口提了一句想要的东西，你会？", "o": [{"t": "记在心里，找机会买下来送", "s": [2, 3, 0]}, {"t": "先看看价格和必要性再决定", "s": [0, 1, 3]}, {"t": "下次见面顺手带个小惊喜", "s": [1, 2, 2]}, {"t": "听听就好，不必事事满足", "s": [0, 0, 3]}]}, {"q": "吵架冷战时，你通常？", "o": [{"t": "先低头道歉，不想僵着", "s": [2, 3, 0]}, {"t": "等对方先开口，看谁更在乎", "s": [2, 0, 1]}, {"t": "冷静一下，再找时间好好谈", "s": [0, 1, 3]}, {"t": "越想越委屈，忍不住掉眼泪", "s": [3, 0, 0]}]}, {"q": "看到对方和异性聊天，你会？", "o": [{"t": "心里酸酸的，但不说出来", "s": [3, 0, 1]}, {"t": "大方打招呼，相信对方", "s": [0, 0, 3]}, {"t": "事后旁敲侧击问一句", "s": [2, 0, 1]}, {"t": "有点在意，会直接表达感受", "s": [1, 1, 2]}]}, {"q": "恋爱中你的时间分配是？", "o": [{"t": "大部分空闲都想和对方待在一起", "s": [3, 2, 0]}, {"t": "一半给对方，一半留给自己和朋友", "s": [1, 1, 3]}, {"t": "工作学习优先，感情顺其自然", "s": [0, 0, 3]}, {"t": "对方需要我时，我随时都在", "s": [2, 3, 0]}]}, {"q": "对方说“我们需要谈谈”，你会？", "o": [{"t": "心跳加速，脑补各种坏结果", "s": [3, 0, 0]}, {"t": "有点紧张，但愿意听", "s": [1, 1, 2]}, {"t": "平静应对，有问题解决问题", "s": [0, 0, 3]}, {"t": "先准备好自己的想法再谈", "s": [0, 1, 3]}]}, {"q": "纪念日/生日，你的态度是？", "o": [{"t": "提前很久准备，想给对方惊喜", "s": [2, 3, 1]}, {"t": "简单过一下，心意到就好", "s": [1, 1, 2]}, {"t": "对方记得我的，我就很开心", "s": [2, 0, 1]}, {"t": "不太在意形式，日常更重要", "s": [0, 0, 3]}]}, {"q": "朋友说“他/她不适合你”，你会？", "o": [{"t": "心里不服气，更想证明给他们看", "s": [3, 1, 0]}, {"t": "听听理由，但自己判断", "s": [1, 0, 3]}, {"t": "有点动摇，开始观察细节", "s": [1, 0, 2]}, {"t": "感情是两个人的事，不太受影响", "s": [2, 0, 2]}]}, {"q": "对方心情不好时，你会？", "o": [{"t": "放下手头事，第一时间陪伴安慰", "s": [2, 3, 0]}, {"t": "问清楚需要什么，再帮忙", "s": [1, 2, 2]}, {"t": "给对方空间，需要时再出现", "s": [0, 0, 3]}, {"t": "跟着一起难过，情绪被带走", "s": [3, 1, 0]}]}, {"q": "你对“秒回消息”的看法是？", "o": [{"t": "在乎就该秒回，我也会秒回", "s": [3, 2, 0]}, {"t": "看到就回，忙时提前说一声", "s": [1, 1, 3]}, {"t": "不强求，各有各的节奏", "s": [0, 0, 3]}, {"t": "我秒回，但不要求对方", "s": [2, 3, 1]}]}, {"q": "花钱方面，恋爱中你更像？", "o": [{"t": "对方开心最重要，花多少都行", "s": [2, 3, 0]}, {"t": "有预算，量力而行", "s": [0, 1, 3]}, {"t": "愿意多付出一点，但希望被珍惜", "s": [1, 3, 1]}, {"t": "AA或轮流请，清楚又舒服", "s": [0, 0, 3]}]}, {"q": "分开几天见不到面，你会？", "o": [{"t": "天天想，忍不住发很多消息", "s": [3, 1, 0]}, {"t": "会想念，但生活照常", "s": [1, 0, 3]}, {"t": "正好专注自己的事", "s": [0, 0, 3]}, {"t": "计划下次见面，给对方准备小礼物", "s": [2, 3, 1]}]}, {"q": "发现对方一个让你不舒服的习惯，你会？", "o": [{"t": "忍一忍，怕说了伤感情", "s": [2, 2, 0]}, {"t": "找合适的时机温和沟通", "s": [0, 1, 3]}, {"t": "直接说出来，改不改看态度", "s": [1, 0, 2]}, {"t": "默默扣分，心里有本账", "s": [1, 0, 2]}]}, {"q": "你理想中的恋爱状态是？", "o": [{"t": "黏黏糊糊，彼此是全世界", "s": [3, 2, 0]}, {"t": "互相惦记，也各自发光", "s": [1, 1, 3]}, {"t": "我多爱一点也没关系", "s": [2, 3, 0]}, {"t": "舒服自在，不用猜来猜去", "s": [0, 0, 3]}]}];
+const TYPES=[{"name": "Lv.1 理智清醒型", "c": [15, 25, 95], "desc": "你在感情里始终留着一份清醒：喜欢归喜欢，自己的生活、节奏和底线不会轻易打乱。朋友常说你“不像谈恋爱的人”，其实你只是爱得有分寸。", "strength": "情绪稳定、边界感强、不容易被拿捏", "watch": "偶尔显得不够投入，对方可能感受不到热度", "tips": ["喜欢就适当表达，别让对方猜", "清醒和浪漫可以共存", "确认对方需要的安全感是什么"], "quote": "爱你，但我也爱我自己。"}, {"name": "Lv.2 细水长流型", "c": [40, 50, 75], "desc": "你谈恋爱讲究舒服和长久，不追求轰轰烈烈，更在意日常的体贴和默契。付出有度、上头有度，是很多人羡慕的稳定型选手。", "strength": "稳定、体贴、关系经营能力强", "watch": "太平淡时容易被忽略感受，或缺乏激情", "tips": ["偶尔制造小惊喜，给关系加点糖", "不舒服时及时说，别攒着", "定期聊聊彼此的期待"], "quote": "慢慢来，比较快。"}, {"name": "Lv.3 心动上头型", "c": [75, 55, 45], "desc": "你一心动就容易上头：想见面、想聊天、想分享一切。你的热情很有感染力，只是情绪容易被对方的态度牵着走，忽高忽低。", "strength": "热情真诚、表达欲强、浪漫", "watch": "容易患得患失，情绪波动大", "tips": ["上头时先睡一觉再做决定", "保留自己的朋友和爱好", "把想说的话写下来再筛选发送"], "quote": "心动没错，稳住节奏。"}, {"name": "Lv.4 默默付出型", "c": [55, 90, 40], "desc": "你爱一个人的方式是做很多：记喜好、备惊喜、随叫随到。你很少开口要回报，但心里其实很希望被看见、被珍惜。", "strength": "体贴周到、责任感强、长情", "watch": "付出过度容易委屈，攒久了会爆发", "tips": ["付出前先问自己是否心甘情愿", "学会开口表达需求", "观察对方是否也在为你付出"], "quote": "我的好，值得被珍惜。"}, {"name": "Lv.5 全心投入型", "c": [88, 70, 18], "desc": "你谈起恋爱就是全身心投入：对方的一句话能让你开心一整天，也能让你失眠一整夜。你爱得热烈真诚，只是容易把自己的世界越缩越小。", "strength": "真诚热烈、专一、共情力强", "watch": "容易失去自我，情绪被对方左右", "tips": ["每周留固定时间给自己和朋友", "重要决定冷静24小时再定", "记住：被爱的前提是先爱自己"], "quote": "爱得热烈，也要留一盏灯给自己。"}, {"name": "Lv.6 恋爱脑本脑型", "c": [96, 82, 6], "desc": "测出了传说中的“恋爱脑本脑”：上头快、付出多、清醒值暂时下线。你的爱纯粹又勇敢，这不是缺点，但需要给自己装个“刹车系统”，别让真心被消耗。", "strength": "纯粹、勇敢、爱得毫无保留", "watch": "容易被拿捏、忽略危险信号、委屈自己", "tips": ["设一条绝不突破的底线并告诉朋友", "大额支出和重要决定先和朋友商量", "每天问自己：今天我过得好吗？"], "quote": "真心很贵，要给对的人。"}];
+let i=0,ans=[];
+const $=id=>document.getElementById(id);
+function show(id){['home','quiz','result'].forEach(x=>$(x).style.display=x===id?'block':'none')}
+function start(){i=0;ans=[];show('quiz');render()}
+function render(){$('prog').style.width=(i/Q.length*100)+'%';$('qnum').textContent='第 '+(i+1)+' / '+Q.length+' 题';$('qtext').textContent=Q[i].q;$('opts').innerHTML=Q[i].o.map((o,j)=>'<button class="opt" onclick="pick('+j+')">'+o.t+'</button>').join('');$('back').style.display=i?'block':'none'}
+function pick(j){ans[i]=j;if(i<Q.length-1){i++;render()}else{finish()}}
+function back(){if(i>0){i--;render()}}
+function finish(){
+ let s=[0,0,0],mx=[0,0,0];
+ Q.forEach((q,idx)=>{q.o[ans[idx]].s.forEach((v,k)=>s[k]+=v);[0,1,2].forEach(k=>mx[k]+=Math.max(...q.o.map(o=>o.s[k])))});
+ let d=s.map((v,k)=>Math.round(v/mx[k]*100));
+ let best=null,bd=1e9;
+ TYPES.forEach(t=>{let dist=t.c.reduce((a,c,k)=>a+Math.pow(c-d[k],2),0);if(dist<bd){bd=dist;best=t}});
+ let total=Math.round((d[0]+d[1]+(100-d[2]))/3);
+ $('score').textContent=total;$('typename').textContent=best.name;
+ $('dims').innerHTML=DIMS.map((n,k)=>'<div class="dim"><label><span>'+n+'</span><b>'+d[k]+'</b></label><div class="bar"><i style="width:'+d[k]+'%;background:linear-gradient(90deg,'+C1+','+C2+')"></i></div></div>').join('');
+ $('desc').textContent=best.desc;$('strength').textContent=best.strength;$('watch').textContent=best.watch;
+ $('tips').innerHTML=best.tips.map(t=>'<li>'+t+'</li>').join('');$('quote').textContent=best.quote;
+ window._share='我测了《'+TITLE+'》，结果是【'+best.name+'】，综合指数 '+total+'。'+best.quote;
+ show('result');window.scrollTo(0,0);
+}
+function copyShare(){if(navigator.clipboard){navigator.clipboard.writeText(window._share)}alert('分享文案已复制')}
+</script></body></html>
